@@ -3,18 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My record | SMART Patient App</title>
+  <title>StressSignal Campus</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <style>
     :root {
       color-scheme: dark;
-      --background: #101822;
-      --surface: #182431;
-      --text: #f2f6fb;
-      --muted: #b8c8d8;
-      --border: #344557;
-      --link: #a2dcff;
-      --error: #ffbdba;
+      --background: #0e1724;
+      --surface: #172535;
+      --inset: #111e2d;
+      --text: #f0f6fa;
+      --muted: #b7c8d7;
+      --border: #34485e;
+      --teal: #71e4cc;
+      --teal-ink: #0b2a27;
+      --error: #ffc1bf;
     }
 
     body {
@@ -26,34 +28,37 @@
 
     main {
       box-sizing: border-box;
-      width: min(100%, 44rem);
+      max-width: 65rem;
       margin-inline: auto;
-      padding: clamp(1rem, 4vw, 2rem) clamp(1rem, 4vw, 2rem) 3rem;
+      padding: clamp(1rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2rem) 3rem;
       overflow-wrap: anywhere;
     }
 
-    header {
+    h1, h2, h3, p, dl, dd, figure { margin: 0; }
+    h1 { font-size: clamp(1.65rem, 5vw, 2.65rem); line-height: 1.15; }
+    h2 { font-size: 1.3rem; line-height: 1.3; }
+    h3 { font-size: 1.05rem; }
+    a { color: var(--teal); text-underline-offset: .2em; }
+    :focus-visible { outline: 3px solid var(--teal); outline-offset: 4px; }
+
+    .site-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: .5rem 1rem;
-      margin-bottom: 1rem;
+      padding-bottom: 1.2rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.25rem;
     }
-
-    h1, h2, dl, dd { margin: 0; }
-    h1 { font-size: clamp(1.8rem, 5vw, 2.4rem); }
-    h2 { font-size: 1.2rem; margin-bottom: .75rem; }
-    a { color: var(--link); text-underline-offset: .2em; }
-    a:focus-visible { outline: 3px solid var(--link); outline-offset: 4px; }
 
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: .5rem 1.25rem;
+      gap: .3rem 1.25rem;
       list-style: none;
       padding: 0;
-      margin: 0;
+      margin: .6rem 0 0;
     }
 
     .actions a, #sign-out:not([hidden]) {
@@ -65,51 +70,217 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: .75rem;
+      border-radius: .9rem;
       margin-block: 1rem;
       padding: clamp(1rem, 4vw, 1.5rem);
     }
 
+    .check-in {
+      background: linear-gradient(135deg, #193139 0%, var(--surface) 55%);
+      border-top: 3px solid var(--teal);
+    }
+
+    .check-in-form { margin-top: 1rem; }
+    .check-in-fields, .wellness-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 1rem 1.5rem;
+    }
+
+    .wellness-grid { gap: 1rem; margin: 1rem 0; }
+    .wellness-grid .card { margin: 0; }
+
+    .field-label { display: block; font-weight: 650; }
+    .optional, .scale-labels, .muted { color: var(--muted); }
+    .optional { font-size: .9rem; font-weight: 400; }
+    .form-heading, .card-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: .35rem 1rem;
+    }
+
+    #stress-score {
+      color: var(--teal);
+      font-size: 1.3rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-denominator { color: var(--muted); font-size: .95rem; }
+    input { font: inherit; }
+    input[type="range"] {
+      display: block;
+      width: 100%;
+      height: 2.75rem;
+      margin: 0;
+      accent-color: var(--teal);
+      cursor: pointer;
+    }
+
+    input[type="number"] {
+      box-sizing: border-box;
+      width: min(100%, 11rem);
+      min-height: 2.75rem;
+      margin-top: .4rem;
+      padding: .45rem .65rem;
+      color: var(--text);
+      background: var(--inset);
+      border: 1px solid #657b8e;
+      border-radius: .45rem;
+    }
+
+    input[aria-invalid="true"] { outline-color: var(--error); border-color: var(--error); }
+    .scale-labels {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .15rem .8rem;
+      font-size: .875rem;
+    }
+
+    .primary-button {
+      min-height: 2.75rem;
+      margin-top: 1rem;
+      padding: .5rem 1rem;
+      border: 1px solid transparent;
+      border-radius: .5rem;
+      background: var(--teal);
+      color: var(--teal-ink);
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .primary-button:hover { background: #a0efdc; }
+    .field-error { color: var(--error); font-size: .9rem; }
+    .field-error:not(:empty), .status:not(:empty) { margin-top: .5rem; }
+    .check-in-status:not(:empty) {
+      margin-top: .8rem;
+      padding: .65rem .8rem;
+      background: var(--inset);
+      border-inline-start: 3px solid var(--teal);
+      border-radius: .2rem;
+    }
+
+    .demo-label {
+      color: var(--teal);
+      background: var(--inset);
+      border: 1px solid var(--border);
+      border-radius: .35rem;
+      padding: .12rem .45rem;
+      font-size: .85rem;
+      white-space: nowrap;
+    }
+
+    .card-note { margin-top: .4rem; }
+    .trend-chart {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: .3rem;
+      margin: .8rem 0 .45rem;
+      padding: .7rem .5rem .35rem;
+      list-style: none;
+      background: var(--inset);
+      border-radius: .5rem;
+      text-align: center;
+    }
+
+    .trend-chart li { color: var(--muted); font-size: .8rem; }
+    .bar-track {
+      height: 6rem;
+      display: flex;
+      align-items: end;
+      justify-content: center;
+      margin-bottom: .3rem;
+      border-bottom: 1px solid var(--border);
+      background: repeating-linear-gradient(
+        to top, transparent 0, transparent calc(20% - 1px), var(--border) calc(20% - 1px), var(--border) 20%
+      );
+    }
+
+    .trend-bar {
+      position: relative;
+      width: min(72%, 2.5rem);
+      height: calc(var(--score) * 10%);
+      background: var(--teal);
+      border-radius: .25rem .25rem 0 0;
+    }
+
+    .bar-value {
+      position: absolute;
+      bottom: 100%;
+      inset-inline: 0;
+      color: var(--text);
+      font-size: .8rem;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+
+    summary {
+      width: fit-content;
+      color: var(--teal);
+      cursor: pointer;
+      padding-block: .45rem;
+    }
+
+    .score-table { width: 100%; border-collapse: collapse; }
+    .score-table th, .score-table td {
+      padding: .3rem .5rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .score-table tbody th { font-weight: 400; }
+    .support-areas { margin: .75rem 0 0; padding-inline-start: 1.2rem; }
+    .support-areas li + li { margin-top: .25rem; }
+
+    .record-title { margin-bottom: .9rem; }
     .identity {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: .9rem 1.25rem;
+      gap: .75rem 1.25rem;
+      margin-block: .65rem 1.15rem;
     }
 
-    .identity dt, .result-date { color: var(--muted); }
+    .identity dt, .result-date, .status { color: var(--muted); }
     .identity dd { margin-top: .1rem; }
+    #results { margin-top: .6rem; }
     .result-row {
       display: grid;
       grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
       gap: .2rem 1rem;
-      padding-block: .85rem;
+      padding-block: .7rem;
       border-top: 1px solid var(--border);
     }
 
     .result-row:last-child { padding-bottom: 0; }
     .result-row dd { text-align: right; }
-    .result-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .result-value { font-weight: 650; font-variant-numeric: tabular-nums; }
     .result-date { display: block; font-size: .9rem; }
-    .status { color: var(--muted); margin: 0; }
-    .status:not(:empty) { margin-block: .75rem; }
     .status.error { color: var(--error); }
 
+    @media (max-width: 42rem) {
+      .check-in-fields, .wellness-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
     @media (max-width: 26rem) {
-      .result-row { grid-template-columns: 1fr; }
+      .result-row { grid-template-columns: minmax(0, 1fr); }
       .result-row dd { text-align: left; }
     }
   </style>
 </head>
 <body>
   <main>
-    <header>
-      <h1>My record</h1>
+    <header class="site-header">
+      <h1>StressSignal Campus</h1>
       <a href="./" id="sign-out" hidden>Sign out</a>
     </header>
 
     <p id="record-status" class="status" role="status"></p>
     <div id="signed-out" class="card">
-      <p>Sign in as the patient to see your record from the SMART sandbox.</p>
+      <p>Sign in as a sandbox patient to try the wellness dashboard and view your record.</p>
       <ul class="actions">
         <li><a href="./launch.html">Sign in</a></li>
         <li><a href="./health.html">Health check</a></li>
@@ -117,49 +288,118 @@
     </div>
 
     <div id="record" hidden>
-      <section class="card" aria-labelledby="identity-heading">
-        <h2 id="identity-heading">Patient details</h2>
-        <dl class="identity">
-          <div>
-            <dt>Name</dt>
-            <dd id="name"></dd>
+      <section class="card check-in" aria-labelledby="check-in-heading">
+        <h2 id="check-in-heading">Daily check-in</h2>
+        <form id="check-in-form" class="check-in-form" autocomplete="off" novalidate>
+          <div class="check-in-fields">
+            <div>
+              <div class="form-heading">
+                <label class="field-label" for="stress">How stressed do you feel today?</label>
+                <output id="stress-score" for="stress" aria-hidden="true">
+                  <span id="stress-value">5</span><span class="score-denominator"> / 10</span>
+                </output>
+              </div>
+              <input type="range" id="stress" name="stress" min="0" max="10" step="1" value="5"
+                aria-describedby="stress-scale stress-error">
+              <div class="scale-labels" id="stress-scale">
+                <span>0 · No stress</span><span>10 · Very stressed</span>
+              </div>
+              <p id="stress-error" class="field-error"></p>
+            </div>
+            <div>
+              <label class="field-label" for="sleep">Sleep hours <span class="optional">(optional)</span></label>
+              <input type="number" id="sleep" name="sleep" min="0" max="24" step="any"
+                inputmode="decimal" aria-describedby="sleep-error">
+              <p id="sleep-error" class="field-error"></p>
+            </div>
           </div>
-          <div>
-            <dt>Gender</dt>
-            <dd id="gender"></dd>
-          </div>
-          <div>
-            <dt>Birth date</dt>
-            <dd id="birth-date"></dd>
-          </div>
-          <div>
-            <dt>Age</dt>
-            <dd id="age"></dd>
-          </div>
-        </dl>
+          <button class="primary-button" type="submit">Save check-in</button>
+          <p id="check-in-status" class="check-in-status" role="status"></p>
+        </form>
       </section>
 
-      <section class="card" aria-labelledby="results-heading">
-        <h2 id="results-heading">Recent results</h2>
-        <p id="results-status" class="status" role="status"></p>
-        <dl id="results" hidden>
-          <div class="result-row">
-            <dt>Height</dt>
-            <dd id="height"></dd>
+      <div class="wellness-grid">
+        <section class="card" aria-labelledby="trend-heading">
+          <div class="card-heading">
+            <h2 id="trend-heading">Weekly stress trend</h2>
+            <span class="demo-label">Demo data</span>
           </div>
-          <div class="result-row">
-            <dt>Blood pressure</dt>
-            <dd id="blood-pressure"></dd>
-          </div>
-          <div class="result-row">
-            <dt>HDL</dt>
-            <dd id="hdl"></dd>
-          </div>
-          <div class="result-row">
-            <dt>LDL</dt>
-            <dd id="ldl"></dd>
-          </div>
-        </dl>
+          <p class="muted card-note">Seven fictional student self-reports on a 0–10 scale.</p>
+          <ol id="demo-chart" class="trend-chart" aria-hidden="true"></ol>
+          <details>
+            <summary>View daily scores</summary>
+            <table class="score-table" aria-label="Demo stress scores by day">
+              <thead><tr><th scope="col">Day</th><th scope="col">Score out of 10</th></tr></thead>
+              <tbody id="demo-scores">
+                <tr><th scope="row">Monday</th><td>4</td></tr>
+                <tr><th scope="row">Tuesday</th><td>6</td></tr>
+                <tr><th scope="row">Wednesday</th><td>5</td></tr>
+                <tr><th scope="row">Thursday</th><td>7</td></tr>
+                <tr><th scope="row">Friday</th><td>4</td></tr>
+                <tr><th scope="row">Saturday</th><td>3</td></tr>
+                <tr><th scope="row">Sunday</th><td>4</td></tr>
+              </tbody>
+            </table>
+          </details>
+        </section>
+
+        <section class="card" aria-labelledby="support-heading">
+          <h2 id="support-heading">Campus support</h2>
+          <p class="muted card-note">Campus links coming soon.</p>
+          <ul class="support-areas">
+            <li>Campus counseling</li>
+            <li>Student health</li>
+            <li>Academic support</li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="record-heading">
+        <h2 id="record-heading" class="record-title">My record</h2>
+        <section aria-labelledby="identity-heading">
+          <h3 id="identity-heading">Patient details</h3>
+          <dl class="identity">
+            <div>
+              <dt>Name</dt>
+              <dd id="name"></dd>
+            </div>
+            <div>
+              <dt>Gender</dt>
+              <dd id="gender"></dd>
+            </div>
+            <div>
+              <dt>Birth date</dt>
+              <dd id="birth-date"></dd>
+            </div>
+            <div>
+              <dt>Age</dt>
+              <dd id="age"></dd>
+            </div>
+          </dl>
+        </section>
+
+        <section aria-labelledby="results-heading">
+          <h3 id="results-heading">Recent results</h3>
+          <p id="results-status" class="status" role="status"></p>
+          <dl id="results" hidden>
+            <div class="result-row">
+              <dt>Height</dt>
+              <dd id="height"></dd>
+            </div>
+            <div class="result-row">
+              <dt>Blood pressure</dt>
+              <dd id="blood-pressure"></dd>
+            </div>
+            <div class="result-row">
+              <dt>HDL</dt>
+              <dd id="hdl"></dd>
+            </div>
+            <div class="result-row">
+              <dt>LDL</dt>
+              <dd id="ldl"></dd>
+            </div>
+          </dl>
+        </section>
       </section>
     </div>
   </main>
@@ -182,13 +422,100 @@
     const signedOut = document.getElementById("signed-out");
     const signOut = document.getElementById("sign-out");
     const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeZone: "UTC" });
+    const quantityFormat = new Intl.NumberFormat(undefined, {
+      maximumFractionDigits: 1,
+      useGrouping: false
+    });
+    const checkInForm = document.getElementById("check-in-form");
+    const stressInput = document.getElementById("stress");
+    const stressValue = document.getElementById("stress-value");
+    const stressError = document.getElementById("stress-error");
+    const sleepInput = document.getElementById("sleep");
+    const sleepError = document.getElementById("sleep-error");
+    const checkInStatus = document.getElementById("check-in-status");
 
-    // Clear the existing SMART session from session storage and return to the sign-in links.
+    // This entry belongs to the current page visit and goes away when the page reloads.
+    let checkIn = null;
+
+    // Clear the page’s check-in and the SMART session, then return to the sign-in links.
     signOut.addEventListener("click", function (event) {
       event.preventDefault();
+      resetCheckIn();
       sessionStorage.clear();
-      location.href = "./";
+      location.replace("./");
     });
+
+    stressInput.addEventListener("input", showStressValue);
+    checkInForm.addEventListener("submit", saveCheckIn);
+
+    // Show the current slider value next to the question before the student saves.
+    function showStressValue() {
+      stressValue.textContent = stressInput.value;
+    }
+
+    // Clear the current entry, form errors, and confirmation text when the session ends.
+    function resetCheckIn() {
+      checkIn = null;
+      checkInForm.reset();
+      showStressValue();
+      showFieldError(stressInput, stressError, "");
+      showFieldError(sleepInput, sleepError, "");
+      checkInStatus.textContent = "";
+    }
+
+    // Read the current stress score and optional sleep hours. Save valid values in
+    // page memory and show the student a confirmation below the form.
+    function saveCheckIn(event) {
+      event.preventDefault();
+      const stress = stressInput.valueAsNumber;
+      const sleep = sleepInput.value === "" ? null : sleepInput.valueAsNumber;
+      const invalidStress = !Number.isInteger(stress) || stress < 0 || stress > 10;
+      const invalidSleep = sleepInput.validity.badInput ||
+        (sleep !== null && (!Number.isFinite(sleep) || sleep < 0 || sleep > 24));
+
+      showFieldError(stressInput, stressError, invalidStress ? "Choose a whole number from 0 to 10." : "");
+      showFieldError(sleepInput, sleepError, invalidSleep ? "Enter hours from 0 to 24, or leave the field blank." : "");
+      if (invalidStress || invalidSleep) {
+        (invalidStress ? stressInput : sleepInput).focus();
+        return;
+      }
+
+      const confirmation = checkIn ? "Check-in updated for this visit." : "Check-in saved for this visit.";
+      checkIn = { stress, sleep };
+      const sleepSummary = checkIn.sleep === null ? "" : " Sleep " + checkIn.sleep +
+        (checkIn.sleep === 1 ? " hour." : " hours.");
+      checkInStatus.textContent = confirmation + " Stress " + checkIn.stress + " out of 10." + sleepSummary;
+    }
+
+    // Put validation text beside its field and expose the field’s invalid state to screen readers.
+    function showFieldError(field, message, text) {
+      field.setAttribute("aria-invalid", String(Boolean(text)));
+      message.textContent = text;
+    }
+
+    // Draw the seven demo bars from the day and score columns in the accessible table.
+    function drawDemoTrend() {
+      const chart = document.getElementById("demo-chart");
+      for (const row of document.querySelectorAll("#demo-scores tr")) {
+        const day = row.cells[0].textContent;
+        const score = row.cells[1].textContent;
+        const column = document.createElement("li");
+        const track = document.createElement("div");
+        const bar = document.createElement("div");
+        const value = document.createElement("span");
+        const label = document.createElement("span");
+        track.className = "bar-track";
+        bar.className = "trend-bar";
+        bar.style.setProperty("--score", score);
+        value.className = "bar-value";
+        value.textContent = score;
+        label.textContent = day.slice(0, 3);
+        bar.append(value);
+        track.append(bar);
+        column.append(track, label);
+        chart.append(column);
+      }
+    }
 
     // Finish SMART sign-in and read the authorized Patient first. Show identity
     // before requesting Observation results, so identity stays visible if that search fails.
@@ -322,9 +649,12 @@
       return latest;
     }
 
-    // Read the numeric value and any comparator from valueQuantity. Keep zero as a recorded result.
+    // Read valueQuantity and round its visible number to one decimal place.
+    // Preserve the source quantity, including its comparator and any recorded zero.
     function quantityValue(quantity) {
-      return Number.isFinite(quantity?.value) ? (quantity.comparator || "") + quantity.value : "";
+      return Number.isFinite(quantity?.value)
+        ? (quantity.comparator || "") + quantityFormat.format(quantity.value)
+        : "";
     }
 
     // Read valueQuantity.unit for display, with the coded unit as a fallback.
@@ -402,6 +732,8 @@
       }
     }
 
+    resetCheckIn();
+    drawDemoTrend();
     loadRecord();
   </script>
 </body>
