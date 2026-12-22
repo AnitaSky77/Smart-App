@@ -4,11 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>StressSignal Campus</title>
-  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer></script>
+  <script src="./who-5.js" defer></script>
+  <meta name="description" content="Check in on stress and sleep and prepare for a campus health visit with a sample health record.">
   <style>
     :root {
-      color-scheme: dark;
+      color-scheme: light;
       --background: #0e1724;
       --surface: #172535;
       --inset: #111e2d;
@@ -53,16 +55,7 @@
       margin-bottom: 1.25rem;
     }
 
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: .3rem 1.25rem;
-      list-style: none;
-      padding: 0;
-      margin: .6rem 0 0;
-    }
-
-    .actions a, #sign-out:not([hidden]) {
+    #sign-out:not([hidden]) {
       display: inline-flex;
       align-items: center;
       min-height: 2.75rem;
@@ -77,7 +70,7 @@
     }
 
     .check-in {
-      background: linear-gradient(135deg, #193139 0%, var(--surface) 55%);
+      background: var(--surface);
       border-top: 3px solid var(--teal);
     }
 
@@ -110,29 +103,20 @@
     }
 
     .score-denominator { color: var(--muted); font-size: .95rem; }
-    input { font: inherit; }
-    input[type="range"] {
-      display: block;
-      width: 100%;
-      height: 2.75rem;
-      margin: 0;
-      accent-color: var(--teal);
-      cursor: pointer;
-    }
-
-    input[type="number"] {
+    input, select { font: inherit; }
+    input[type="number"], select {
       box-sizing: border-box;
-      width: min(100%, 11rem);
+      width: min(100%, 15rem);
       min-height: 2.75rem;
-      margin-top: .4rem;
+      margin: .4rem 0;
       padding: .45rem .65rem;
       color: var(--text);
       background: var(--inset);
-      border: 1px solid #657b8e;
+      border: 1px solid #6f897c;
       border-radius: .45rem;
     }
 
-    input[aria-invalid="true"] { outline-color: var(--error); border-color: var(--error); }
+    input[aria-invalid="true"], select[aria-invalid="true"] { outline-color: var(--error); border-color: var(--error); }
     .scale-labels {
       display: flex;
       flex-wrap: wrap;
@@ -147,14 +131,14 @@
       padding: .5rem 1rem;
       border: 1px solid transparent;
       border-radius: .5rem;
-      background: var(--teal);
+      background: var(--accent-fill);
       color: var(--teal-ink);
       font: inherit;
       font-weight: 750;
       cursor: pointer;
     }
 
-    .primary-button:hover { background: #a0efdc; }
+    .primary-button:hover { background: var(--accent-hover); }
     .field-error { color: var(--error); font-size: .9rem; }
     .field-error:not(:empty), .status:not(:empty) { margin-top: .5rem; }
     .check-in-status:not(:empty) {
@@ -234,8 +218,6 @@
     }
 
     .score-table tbody th { font-weight: 400; }
-    .support-areas { margin: .75rem 0 0; padding-inline-start: 1.2rem; }
-    .support-areas li + li { margin-top: .25rem; }
 
     .record-title { margin-bottom: .9rem; }
     .identity {
@@ -306,7 +288,7 @@
       margin-top: .35rem;
       padding: .45rem .65rem;
       min-height: 2.75rem;
-      border: 1px solid #657b8e;
+      border: 1px solid #6f897c;
       border-radius: .45rem;
       background: var(--inset);
       color: var(--text);
@@ -320,62 +302,195 @@
       .result-row { grid-template-columns: minmax(0, 1fr); }
       .result-row dd { text-align: left; }
     }
+
+    :root {
+      color-scheme: light;
+      --background: #faf8f2;
+      --surface: #ffffff;
+      --inset: #eef6ef;
+      --text: #18312d;
+      --muted: #455d55;
+      --border: #c4d2c8;
+      --teal: #1c694e;
+      --accent-fill: #b8e7cb;
+      --accent-hover: #a5dbbb;
+      --teal-ink: #17382b;
+      --error: #a22d40;
+    }
+
+    main { max-width: 74rem; padding-top: 0; }
+    [hidden] { display: none !important; }
+    section { scroll-margin-top: 1rem; }
+    h2 { font-size: clamp(1.25rem, 2vw, 1.55rem); }
+    button, input, a { -webkit-tap-highlight-color: transparent; }
+
+    .skip-link { position: absolute; inset: .75rem auto auto .75rem; transform: translateY(-200%); }
+    .skip-link:focus { transform: none; z-index: 2; padding: .5rem .75rem; background: var(--inset); }
+    .site-header { min-height: 4.5rem; padding: .35rem 0; margin-bottom: 1.1rem; }
+    .wordmark { color: var(--text); font-weight: 750; font-size: 1.05rem; text-decoration: none; }
+    .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem clamp(.6rem, 2vw, 1.35rem); }
+    .site-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--muted); }
+    .site-nav a:hover, .site-nav a:focus-visible { color: var(--teal); }
+
+    .intro {
+      padding: clamp(1.3rem, 4vw, 3rem);
+      border: 1px solid var(--border);
+      border-radius: 1.1rem;
+      background: radial-gradient(ellipse at 94% 10%, #fff0c1, transparent 58%),
+        linear-gradient(115deg, #dff4e5, #f2edfc);
+    }
+    .intro h1 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(2.15rem, 5.5vw, 4.65rem); }
+    .intro-sun { font-size: .48em; vertical-align: .18em; }
+    .intro p { color: var(--muted); font-size: clamp(1rem, 2vw, 1.15rem); max-width: 56ch; margin-top: .65rem; }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .dashboard-grid > .card { margin: 0; }
+    .check-in { background: var(--surface); border-top: 1px solid var(--border); }
+    .check-in-fields { grid-template-columns: minmax(0, 1fr); }
+    .check-in-fields > div:first-child { padding: .8rem; background: var(--inset); border-radius: .6rem; }
+    .check-in-form .card-note { font-size: .9rem; }
+    #stress-score { display: flex; align-items: baseline; gap: .25rem; }
+    .record-action { background: linear-gradient(140deg, #f4effb, var(--surface) 78%); }
+    .button-link { display: inline-flex; align-items: center; text-decoration: none; }
+    .check-in-actions { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem; }
+    .check-in-actions .secondary-button:hover { border-color: var(--teal); }
+    .record-action .button-link { margin-top: .85rem; }
+    .resources { display: grid; gap: .65rem; margin: .8rem 0 0; padding: 0; list-style: none; }
+    .resources li { padding: .7rem .8rem; background: var(--inset); border-radius: .5rem; }
+    .resources li p { color: var(--muted); font-size: .925rem; margin-top: .15rem; }
+    .share-panel { background: var(--inset); padding: 1rem; border: 1px solid var(--border); border-radius: .65rem; }
+
+    .wellbeing > summary { color: var(--text); font-size: 1.25rem; font-weight: 700; }
+    .wellbeing-form { margin-top: .9rem; }
+    .wellbeing-fields { display: grid; gap: .65rem; }
+    .wellbeing-fields > div { padding: .75rem; background: var(--inset); border-radius: .55rem; }
+    .wellbeing-fields select { width: 100%; max-width: 23rem; }
+    .wellbeing-source { font-size: .9rem; margin-top: 1rem; }
+    .wellbeing-result { margin-top: .8rem; padding: .8rem; background: var(--inset); border-radius: .55rem; }
+    .wellbeing-score { display: block; font-size: 1.35rem; color: var(--teal); }
+
+    @media (max-width: 46rem) {
+      .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+      .site-header { column-gap: .5rem; }
+    }
+    @media (max-width: 36rem) {
+      .site-nav { width: 100%; justify-content: space-between; }
+    }
   </style>
 </head>
 <body>
   <main>
+    <a class="skip-link" href="#daily-check-in">Skip to check-in</a>
     <header class="site-header">
-      <h1>StressSignal Campus</h1>
-      <a href="./" id="sign-out" hidden>Sign out</a>
+      <a class="wordmark" href="./index.html">StressSignal Campus</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="#daily-check-in">Check-in</a>
+        <a href="#record-access" id="record-nav">My record</a>
+        <a href="#campus-support">Support</a>
+        <a href="./" id="sign-out" hidden>Sign out</a>
+      </nav>
     </header>
 
-    <p id="record-status" class="status" role="status"></p>
-    <div id="signed-out" class="card">
-      <p>Sign in as a sandbox patient to try the wellness dashboard and view your record.</p>
-      <ul class="actions">
-        <li><a href="./launch.html">Sign in</a></li>
-        <li><a href="./health.html">Health check</a></li>
-      </ul>
-    </div>
+    <section class="intro" aria-labelledby="intro-title">
+      <h1 id="intro-title">Pause and check in. <span class="intro-sun" aria-hidden="true">☀️</span></h1>
+      <p>Reflect on stress and sleep today. When you plan a campus health visit, review and share a sample health record.</p>
+    </section>
 
-    <div id="record" hidden>
-      <section class="card check-in" aria-labelledby="check-in-heading">
+    <div class="dashboard-grid">
+      <section class="card check-in" id="daily-check-in" aria-labelledby="check-in-heading">
         <h2 id="check-in-heading">Daily check-in</h2>
-        <form id="check-in-form" class="check-in-form" autocomplete="off" novalidate>
+        <p class="muted card-note" id="check-in-privacy">Your answers stay in this page until you leave or reload.</p>
+        <form id="check-in-form" class="check-in-form" aria-describedby="check-in-privacy" autocomplete="off" novalidate>
           <div class="check-in-fields">
             <div>
               <div class="form-heading">
                 <label class="field-label" for="stress">How stressed do you feel today?</label>
                 <output id="stress-score" for="stress" aria-hidden="true">
-                  <span id="stress-value">5</span><span class="score-denominator"> / 10</span>
+                  <span id="stress-value">–</span><span class="score-denominator"> / 10</span>
                 </output>
               </div>
-              <input type="range" id="stress" name="stress" min="0" max="10" step="1" value="5"
-                aria-describedby="stress-scale stress-error">
+              <select id="stress" name="stress" required aria-describedby="stress-scale stress-error">
+                <option value="">Choose a score</option>
+                <option value="0">0 out of 10</option>
+                <option value="1">1 out of 10</option>
+                <option value="2">2 out of 10</option>
+                <option value="3">3 out of 10</option>
+                <option value="4">4 out of 10</option>
+                <option value="5">5 out of 10</option>
+                <option value="6">6 out of 10</option>
+                <option value="7">7 out of 10</option>
+                <option value="8">8 out of 10</option>
+                <option value="9">9 out of 10</option>
+                <option value="10">10 out of 10</option>
+              </select>
               <div class="scale-labels" id="stress-scale">
                 <span>0 · No stress</span><span>10 · Very stressed</span>
               </div>
               <p id="stress-error" class="field-error"></p>
             </div>
             <div>
-              <label class="field-label" for="sleep">Sleep hours <span class="optional">(optional)</span></label>
+              <label class="field-label" for="sleep">How many hours did you sleep last night? <span class="optional">(optional)</span></label>
               <input type="number" id="sleep" name="sleep" min="0" max="24" step="any"
                 inputmode="decimal" aria-describedby="sleep-error">
               <p id="sleep-error" class="field-error"></p>
             </div>
           </div>
-          <button class="primary-button" type="submit">Save check-in</button>
+          <div class="check-in-actions">
+            <button class="primary-button" type="submit">Save check-in</button>
+            <button class="secondary-button" id="clear-check-in" type="button" hidden>Clear check-in</button>
+          </div>
           <p id="check-in-status" class="check-in-status" role="status"></p>
         </form>
       </section>
 
-      <div class="wellness-grid">
+      <section class="card record-action" id="record-access" aria-labelledby="record-access-title">
+        <h2 id="record-access-title">Prepare for a clinic visit</h2>
+        <p class="muted card-note">Use a synthetic patient to review recent results and share a health summary.</p>
+        <p id="record-status" class="status" role="status"></p>
+        <div id="signed-out">
+          <a class="primary-button button-link" href="./launch.html">Sign in to view record</a>
+        </div>
+        <a class="primary-button button-link" id="record-connected" href="#record" hidden>Open my record</a>
+      </section>
+    </div>
+
+    <details class="card wellbeing" id="wellbeing">
+      <summary>2-week well-being check (WHO-5)</summary>
+      <p class="muted card-note" id="who5-instructions">Optional. For each statement, choose how often you felt this way over the last two weeks.</p>
+      <p class="muted card-note" id="who5-privacy">Your answers stay on this page and are separate from your shared health summary.</p>
+      <form id="who5-form" class="wellbeing-form" aria-describedby="who5-instructions who5-privacy" autocomplete="off" hidden>
+        <div class="wellbeing-fields" id="who5-items"></div>
+        <div class="check-in-actions">
+          <button class="primary-button" type="submit">View score</button>
+          <button class="secondary-button" type="reset">Clear well-being answers</button>
+        </div>
+      </form>
+      <p id="who5-status" class="status" role="status">Loading the well-being check…</p>
+      <div class="wellbeing-result" id="who5-result" hidden>
+        <h3>Your WHO-5 score</h3>
+        <strong class="wellbeing-score" id="who5-score" tabindex="-1"></strong>
+        <p class="muted">Higher scores reflect better self-reported well-being over the last two weeks.</p>
+      </div>
+      <p class="muted wellbeing-source">
+        Source: <a href="https://www.who.int/publications/m/item/WHO-UCN-MSD-MHE-2024.01">The World Health Organization-Five Well-Being Index (WHO-5)</a>,
+        © WHO 2024. Transcribed into a FHIR R4 form under
+        <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/igo/">CC BY-NC-SA 3.0 IGO</a>.
+      </p>
+    </details>
+
+    <div class="wellness-grid">
         <section class="card" aria-labelledby="trend-heading">
           <div class="card-heading">
             <h2 id="trend-heading">Weekly stress trend</h2>
             <span class="demo-label">Demo data</span>
           </div>
-          <p class="muted card-note">Seven fictional student self-reports on a 0–10 scale.</p>
+          <p class="muted card-note">Seven example scores show how a week of check-ins could look.</p>
           <ol id="demo-chart" class="trend-chart" aria-hidden="true"></ol>
           <details>
             <summary>View daily scores</summary>
@@ -394,18 +509,18 @@
           </details>
         </section>
 
-        <section class="card" aria-labelledby="support-heading">
-          <h2 id="support-heading">Campus support</h2>
-          <p class="muted card-note">Campus links coming soon.</p>
-          <ul class="support-areas">
-            <li>Campus counseling</li>
-            <li>Student health</li>
-            <li>Academic support</li>
-          </ul>
-        </section>
-      </div>
+    <section class="card" id="campus-support" aria-labelledby="support-heading">
+        <h2 id="support-heading">Find campus support</h2>
+        <p class="muted card-note">Search your school’s official student services directory for these services.</p>
+        <ul class="resources">
+          <li><h3>Counseling services</h3><p>Ask about individual counseling or student support groups.</p></li>
+          <li><h3>Student health center</h3><p>Find clinic hours, routine appointments, and vaccine services.</p></li>
+          <li><h3>Academic advising</h3><p>Talk through a heavy course load or find tutoring.</p></li>
+        </ul>
+    </section>
+    </div>
 
-      <section class="card" aria-labelledby="record-heading">
+    <section class="card" id="record" aria-labelledby="record-heading" hidden>
         <h2 id="record-heading" class="record-title">My record</h2>
         <section aria-labelledby="identity-heading">
           <h3 id="identity-heading">Patient details</h3>
@@ -476,8 +591,8 @@
             <div class="share-qr" id="share-qr" role="img" aria-label="QR code for the SMART Health Link" hidden></div>
           </div>
         </section>
-      </section>
-    </div>
+    </section>
+    <footer class="card-note"><a href="./health.html">Health check</a></footer>
   </main>
   <script>
     const loinc = "http://loinc.org";
@@ -509,6 +624,7 @@
     const sleepInput = document.getElementById("sleep");
     const sleepError = document.getElementById("sleep-error");
     const checkInStatus = document.getElementById("check-in-status");
+    const clearCheckIn = document.getElementById("clear-check-in");
 
     // This entry belongs to the current page visit and goes away when the page reloads.
     let checkIn = null;
@@ -543,12 +659,17 @@
       location.replace("./");
     });
 
-    stressInput.addEventListener("input", showStressValue);
+    stressInput.addEventListener("change", showStressValue);
+    clearCheckIn.addEventListener("click", function () {
+      resetCheckIn();
+      checkInStatus.textContent = "Check-in cleared.";
+      stressInput.focus();
+    });
     checkInForm.addEventListener("submit", saveCheckIn);
 
-    // Show the current slider value next to the question before the student saves.
+    // Show the selected score next to the stress question.
     function showStressValue() {
-      stressValue.textContent = stressInput.value;
+      stressValue.textContent = stressInput.value || "–";
     }
 
     // Clear the current entry, form errors, and confirmation text when the session ends.
@@ -559,13 +680,14 @@
       showFieldError(stressInput, stressError, "");
       showFieldError(sleepInput, sleepError, "");
       checkInStatus.textContent = "";
+      clearCheckIn.hidden = true;
     }
 
     // Read the current stress score and optional sleep hours. Save valid values in
     // page memory and show the student a confirmation below the form.
     function saveCheckIn(event) {
       event.preventDefault();
-      const stress = stressInput.valueAsNumber;
+      const stress = stressInput.value === "" ? NaN : Number(stressInput.value);
       const sleep = sleepInput.value === "" ? null : sleepInput.valueAsNumber;
       const invalidStress = !Number.isInteger(stress) || stress < 0 || stress > 10;
       const invalidSleep = sleepInput.validity.badInput ||
@@ -580,6 +702,7 @@
 
       const confirmation = checkIn ? "Check-in updated for this visit." : "Check-in saved for this visit.";
       checkIn = { stress, sleep };
+      clearCheckIn.hidden = false;
       const sleepSummary = checkIn.sleep === null ? "" : " Sleep " + checkIn.sleep +
         (checkIn.sleep === 1 ? " hour." : " hours.");
       checkInStatus.textContent = confirmation + " Stress " + checkIn.stress + " out of 10." + sleepSummary;
@@ -667,6 +790,8 @@
       document.getElementById("birth-date").textContent = patient.birthDate || notRecorded;
       document.getElementById("age").textContent = formatAge(patient.birthDate);
       document.getElementById("record").hidden = false;
+      document.getElementById("record-connected").hidden = false;
+      document.getElementById("record-nav").setAttribute("href", "#record");
     }
 
     // Prefer an official Patient.name. Use its text or the given and family fields when present.
@@ -1119,7 +1244,7 @@
 
     resetCheckIn();
     drawDemoTrend();
-    loadRecord();
+    document.addEventListener("DOMContentLoaded", loadRecord, { once: true });
   </script>
 </body>
 </html>

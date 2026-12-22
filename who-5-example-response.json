@@ -1,0 +1,98 @@
+{
+  "resourceType": "QuestionnaireResponse",
+  "id": "who-5-example",
+  "questionnaire": "https://anitasky77.github.io/Smart-App/who-5-questionnaire.json|2024",
+  "status": "completed",
+  "item": [
+    {
+      "linkId": "who-5-1",
+      "text": "I have felt cheerful and in good spirits",
+      "answer": [
+        {
+          "valueCoding": {
+            "code": "3",
+            "display": "More than half of the time",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "who-5-2",
+      "text": "I have felt calm and relaxed",
+      "answer": [
+        {
+          "valueCoding": {
+            "code": "3",
+            "display": "More than half of the time",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "who-5-3",
+      "text": "I have felt active and vigorous",
+      "answer": [
+        {
+          "valueCoding": {
+            "code": "3",
+            "display": "More than half of the time",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "who-5-4",
+      "text": "I woke up feeling fresh and rested",
+      "answer": [
+        {
+          "valueCoding": {
+            "code": "3",
+            "display": "More than half of the time",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "who-5-5",
+      "text": "My daily life has been filled with things that interest me",
+      "answer": [
+        {
+          "valueCoding": {
+            "code": "3",
+            "display": "More than half of the time",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

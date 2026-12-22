@@ -1,0 +1,175 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "who-5",
+  "url": "https://anitasky77.github.io/Smart-App/who-5-questionnaire.json",
+  "version": "2024",
+  "name": "WHO5WellBeingIndex",
+  "title": "WHO-5 Well-Being Index",
+  "status": "active",
+  "language": "en",
+  "publisher": "StressSignal Campus",
+  "description": "The WHO-5 measures self-reported well-being over the past two weeks. StressSignal Campus represents the 2024 English edition as a FHIR R4 Questionnaire for its student demo.",
+  "copyright": "World Health Organization. The World Health Organization-Five Well-Being Index (WHO-5). Geneva: World Health Organization; 2024. © WHO 2024. Transcribed into FHIR R4 under CC BY-NC-SA 3.0 IGO (https://creativecommons.org/licenses/by-nc-sa/3.0/igo/). https://www.who.int/publications/m/item/WHO-UCN-MSD-MHE-2024.01",
+  "item": [
+    {
+      "linkId": "who-5-1",
+      "text": "I have felt cheerful and in good spirits",
+      "type": "choice",
+      "required": true,
+      "answerOption": [
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 5 }],
+          "valueCoding": { "code": "5", "display": "All of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 4 }],
+          "valueCoding": { "code": "4", "display": "Most of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 3 }],
+          "valueCoding": { "code": "3", "display": "More than half of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 2 }],
+          "valueCoding": { "code": "2", "display": "Less than half of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 1 }],
+          "valueCoding": { "code": "1", "display": "Some of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 0 }],
+          "valueCoding": { "code": "0", "display": "At no time" }
+        }
+      ]
+    },
+    {
+      "linkId": "who-5-2",
+      "text": "I have felt calm and relaxed",
+      "type": "choice",
+      "required": true,
+      "answerOption": [
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 5 }],
+          "valueCoding": { "code": "5", "display": "All of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 4 }],
+          "valueCoding": { "code": "4", "display": "Most of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 3 }],
+          "valueCoding": { "code": "3", "display": "More than half of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 2 }],
+          "valueCoding": { "code": "2", "display": "Less than half of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 1 }],
+          "valueCoding": { "code": "1", "display": "Some of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 0 }],
+          "valueCoding": { "code": "0", "display": "At no time" }
+        }
+      ]
+    },
+    {
+      "linkId": "who-5-3",
+      "text": "I have felt active and vigorous",
+      "type": "choice",
+      "required": true,
+      "answerOption": [
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 5 }],
+          "valueCoding": { "code": "5", "display": "All of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 4 }],
+          "valueCoding": { "code": "4", "display": "Most of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 3 }],
+          "valueCoding": { "code": "3", "display": "More than half of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 2 }],
+          "valueCoding": { "code": "2", "display": "Less than half of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 1 }],
+          "valueCoding": { "code": "1", "display": "Some of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 0 }],
+          "valueCoding": { "code": "0", "display": "At no time" }
+        }
+      ]
+    },
+    {
+      "linkId": "who-5-4",
+      "text": "I woke up feeling fresh and rested",
+      "type": "choice",
+      "required": true,
+      "answerOption": [
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 5 }],
+          "valueCoding": { "code": "5", "display": "All of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 4 }],
+          "valueCoding": { "code": "4", "display": "Most of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 3 }],
+          "valueCoding": { "code": "3", "display": "More than half of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 2 }],
+          "valueCoding": { "code": "2", "display": "Less than half of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 1 }],
+          "valueCoding": { "code": "1", "display": "Some of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 0 }],
+          "valueCoding": { "code": "0", "display": "At no time" }
+        }
+      ]
+    },
+    {
+      "linkId": "who-5-5",
+      "text": "My daily life has been filled with things that interest me",
+      "type": "choice",
+      "required": true,
+      "answerOption": [
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 5 }],
+          "valueCoding": { "code": "5", "display": "All of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 4 }],
+          "valueCoding": { "code": "4", "display": "Most of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 3 }],
+          "valueCoding": { "code": "3", "display": "More than half of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 2 }],
+          "valueCoding": { "code": "2", "display": "Less than half of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 1 }],
+          "valueCoding": { "code": "1", "display": "Some of the time" }
+        },
+        {
+          "extension": [{ "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue", "valueDecimal": 0 }],
+          "valueCoding": { "code": "0", "display": "At no time" }
+        }
+      ]
+    }
+  ]
+}
