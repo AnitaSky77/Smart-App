@@ -88,6 +88,12 @@ The `fhirclient` 3.0.1 library handles the OAuth flow. [`FHIR.oauth2.authorize()
 
 Sharing an available list of medications or immunizations before an appointment gives the clinic information to reuse during intake. The link includes only the selected sandbox record and clinical sections. The wellness check-in, WHO-5 responses, and fictional chart stay on the dashboard. Sharing is available in the SMART Health IT R4 sandbox. A future improvement would let students choose which summary sections to include.
 
+## WHO-5 source and license
+
+World Health Organization. *The World Health Organization-Five Well-Being Index (WHO-5).* Geneva, World Health Organization, 2024. © World Health Organization 2024. [Original WHO publication](https://www.who.int/publications/m/item/WHO-UCN-MSD-MHE-2024.01)
+
+StressSignal Campus transcribes the 2024 English questionnaire into a FHIR R4 Questionnaire. This adaptation uses the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 IGO license (CC BY-NC-SA 3.0 IGO). The license allows noncommercial sharing and adaptation with attribution to WHO. Shared adaptations must use the same license. [Full license text](https://creativecommons.org/licenses/by-nc-sa/3.0/igo/legalcode)
+
 ## WHO-5 FHIR examples
 
 The first file defines the five questions, answer choices, and scores. The second is a synthetic completed response. All five answers are scored as three, which produces **15 out of 25** and **60% of the maximum score**. These examples live in the README for the technical walkthrough.
