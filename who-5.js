@@ -6,6 +6,8 @@ async function initializeWellbeingCheck() {
   const status = document.getElementById("who5-status");
   const result = document.getElementById("who5-result");
   const score = document.getElementById("who5-score");
+  const rawScore = document.getElementById("who5-raw-score");
+  const followUp = document.getElementById("who5-follow-up");
 
   let questionnaire;
   try {
@@ -39,6 +41,8 @@ async function initializeWellbeingCheck() {
   function clearResult() {
     result.hidden = true;
     score.textContent = "";
+    rawScore.textContent = "";
+    followUp.hidden = true;
   }
 
   form.addEventListener("submit", function (event) {
@@ -72,7 +76,10 @@ async function initializeWellbeingCheck() {
     // Score the in-memory FHIR response using the ordinal value on each answer.
     const raw = response.item.reduce((sum, item) =>
       sum + item.answer[0].valueCoding.extension[0].valueDecimal, 0);
-    score.textContent = (raw * 4) + " out of 100";
+    const percentage = raw * 4;
+    score.textContent = percentage + "% of the maximum score";
+    rawScore.textContent = raw + " out of 25";
+    followUp.hidden = percentage >= 50;
     result.hidden = false;
     status.textContent = "Well-being score is ready.";
     score.focus();

@@ -374,6 +374,13 @@
     .wellbeing-source { font-size: .9rem; margin-top: 1rem; }
     .wellbeing-result { margin-top: .8rem; padding: .8rem; background: var(--inset); border-radius: .55rem; }
     .wellbeing-score { display: block; font-size: 1.35rem; color: var(--teal); }
+    .wellbeing-result p + p { margin-top: .55rem; }
+    .wellbeing-follow-up {
+      padding: .7rem .8rem;
+      border-inline-start: 3px solid #8c6924;
+      background: #fff8e5;
+      border-radius: .35rem;
+    }
 
     @media (max-width: 46rem) {
       .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
@@ -473,12 +480,16 @@
       </form>
       <p id="who5-status" class="status" role="status">Loading the well-being check…</p>
       <div class="wellbeing-result" id="who5-result" hidden>
-        <h3>Your WHO-5 score</h3>
+        <h3>WHO-5 well-being score</h3>
         <strong class="wellbeing-score" id="who5-score" tabindex="-1"></strong>
-        <p class="muted">Higher scores reflect better self-reported well-being over the last two weeks.</p>
+        <p class="muted"><strong>Raw score:</strong> <span id="who5-raw-score"></span> · WHO-5 percentage = raw score × 4</p>
+        <p class="muted">Higher scores reflect higher self-reported well-being over the past two weeks.</p>
+        <p class="muted">WHO-5 suggests further assessment for scores below <strong>50%</strong> (raw score below <strong>13 out of 25</strong>).</p>
+        <p class="wellbeing-follow-up" id="who5-follow-up" hidden>Your score is below the WHO-5’s suggested threshold for further assessment. Consider talking with someone at campus health or counseling.</p>
+        <p><a href="https://cdn.who.int/media/docs/default-source/mental-health/who-5_english-original4da539d6ed4b49389e3afe47cda2326a.pdf?download=true#page=7" target="_blank" rel="noopener noreferrer">Read the official WHO-5 scoring guide</a></p>
       </div>
       <p class="muted wellbeing-source">
-        Source: <a href="https://www.who.int/publications/m/item/WHO-UCN-MSD-MHE-2024.01">The World Health Organization-Five Well-Being Index (WHO-5)</a>,
+        <a href="https://www.who.int/publications/m/item/WHO-UCN-MSD-MHE-2024.01" target="_blank" rel="noopener noreferrer">World Health Organization. The WHO-5 Well-Being Index (2024).</a>
         © WHO 2024. Transcribed into a FHIR R4 form under
         <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/igo/">CC BY-NC-SA 3.0 IGO</a>.
       </p>

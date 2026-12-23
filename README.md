@@ -16,7 +16,7 @@ The live site is already configured for a **patient standalone launch**. The app
 
 ## Requirement 1. Working app and clear purpose
 
-The optional **2-week well-being check (WHO-5)** is available beside the daily check-in flow without SMART sign-in. For a repeatable demonstration, choose **More than half of the time** for all five statements and select **View score**. The five scores of 3 add up to 15, giving a displayed score of 60 out of 100. Choose **Clear well-being answers** to remove the answers and result.
+The optional **2-week well-being check (WHO-5)** is available beside the daily check-in flow without SMART sign-in. For a repeatable demonstration, choose **More than half of the time** for all five statements and select **View score**. The app displays **60% of the maximum score** and a **raw score of 15 out of 25**. Choose **Clear well-being answers** to remove the answers and result.
 
 The starter app displayed patient identity after sign-in. The current app lets students check in before signing in to the record. StressSignal Campus adds a daily stress and sleep check-in, an explicitly labeled fictional weekly chart, a recent-results view, and an encrypted summary-sharing workflow. The check-in helps a student reflect on how they feel. The record and sharing features help the student prepare for a visit.
 
@@ -46,7 +46,7 @@ GET MedicationRequest?patient={id}&_count=50
 GET Immunization?patient={id}&_count=50
 ```
 
-The app checks each returned resource's patient or subject reference against the selected patient. The Observation search uses LOINC `8302-2` for height, `85354-9` for the blood pressure panel, `8480-6` and `8462-4` for systolic and diastolic pressure, `2085-9` for HDL, and `13457-7` for LDL. Read the implementation in [the dashboard code](index.html#L743-L835) and [the summary code](index.html#L979-L1016).
+The app checks each returned resource's patient or subject reference against the selected patient. The Observation search uses LOINC `8302-2` for height, `85354-9` for the blood pressure panel, `8480-6` and `8462-4` for systolic and diastolic pressure, `2085-9` for HDL, and `13457-7` for LDL. Read the implementation in [the dashboard code](index.html#L754-L846) and [the summary code](index.html#L990-L1027).
 
 ## Requirement 3. SMART workflow and settings
 
@@ -65,14 +65,14 @@ launch/patient openid fhirUser patient/Patient.read patient/Observation.read pat
 
 `launch/patient` requests patient context, `openid` requests OpenID Connect sign-in, and `fhirUser` requests the identity of the signed-in FHIR user. Each `patient/<Resource>.read` scope requests read access for the selected patient. The resource table above explains how the app uses each permission. The server determines which scopes to grant.
 
-The `fhirclient` 3.0.1 library handles the OAuth flow. [`FHIR.oauth2.authorize()`](launch.html#L28-L43) sends the browser to the sandbox for patient selection and approval. The sandbox redirects to the app with an authorization code. [`FHIR.oauth2.ready()`](index.html#L743-L770) processes the return, exchanges the code for an access token, and resolves to the client used for the Patient read and subsequent FHIR requests. [HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
+The `fhirclient` 3.0.1 library handles the OAuth flow. [`FHIR.oauth2.authorize()`](launch.html#L28-L43) sends the browser to the sandbox for patient selection and approval. The sandbox redirects to the app with an authorization code. [`FHIR.oauth2.ready()`](index.html#L754-L781) processes the return, exchanges the code for an access token, and resolves to the client used for the Patient read and subsequent FHIR requests. [HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
 
 ## Requirement 4. Accurate and understandable information
 
 - **Recent results** shows units and dates when available. The app selects the newest result for each supported code using `effectiveDateTime`, with `issued` as the fallback. The display rounds quantities to at most one decimal place and preserves the original values in the source resources.
 - The blood pressure row uses the newest panel if it contains two usable component values. Otherwise, the app looks for separate systolic and diastolic results and shows both dates when they differ.
 - **Not recorded** means the app has no usable value for that row. An empty search or failed request gets its own message. Empty summary sections say **No information available**. An empty allergy section leaves allergy status unknown.
-- The chart is labeled **Demo data** and contains seven fictional student self-reports. The WHO-5 uses a two-week recall period and displays a score from 0 to 100. The daily check-in and WHO-5 stay separate from the chart and the FHIR record.
+- The chart is labeled **Demo data** and contains seven fictional student self-reports. The WHO-5 uses a two-week recall period and displays both the raw score (0–25) and the percentage of the maximum score (raw score × 4). A score below 50% (raw score below 13) shows a short note about further assessment and campus support. [WHO-5 scoring guide, p. 2](https://cdn.who.int/media/docs/default-source/mental-health/who-5_english-original4da539d6ed4b49389e3afe47cda2326a.pdf?download=true#page=7) The daily check-in and WHO-5 stay separate from the chart and the FHIR record.
 
 ## Requirement 5. Responsible development
 
@@ -90,7 +90,7 @@ Sharing an available list of medications or immunizations before an appointment 
 
 ## WHO-5 FHIR examples
 
-The first file defines the five questions, answer choices, and scores. The second is a synthetic completed response. All five answers are scored as three, which produces **60 out of 100**. These examples live in the README for the technical walkthrough.
+The first file defines the five questions, answer choices, and scores. The second is a synthetic completed response. All five answers are scored as three, which produces **15 out of 25** and **60% of the maximum score**. These examples live in the README for the technical walkthrough.
 
 <details>
 <summary>View Questionnaire JSON</summary>
