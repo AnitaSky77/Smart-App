@@ -1,5 +1,105 @@
 "use strict";
 
+// Display the signed-in demo patient's saved scores from this browser.
+function initializeWho5History() {
+  const panel = document.getElementById("who5-history");
+  const list = document.getElementById("who5-history-list");
+  const empty = document.getElementById("who5-history-empty");
+  const status = document.getElementById("who5-history-status");
+  const save = document.getElementById("who5-save-history");
+  const clear = document.getElementById("who5-clear-history");
+  const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+  let key = null;
+  let score = null;
+
+  // Read only valid dates and WHO-5 raw scores from the current patient's history.
+  function read() {
+    const entries = JSON.parse(localStorage.getItem(key) ?? "[]");
+    return Array.isArray(entries) ? entries.filter(entry =>
+      entry && typeof entry.date === "string" && Number.isFinite(Date.parse(entry.date)) &&
+      Number.isInteger(entry.raw) && entry.raw >= 0 && entry.raw <= 25
+    ) : [];
+  }
+
+  // Put the newest scores first and show both scales beside each date.
+  function render(entries) {
+    list.replaceChildren();
+    for (const entry of entries) {
+      const row = document.createElement("li");
+      const date = document.createElement("time");
+      date.dateTime = entry.date;
+      date.textContent = dateFormat.format(new Date(entry.date));
+      row.append(date, " · " + (entry.raw * 4) + "% of the maximum score · " + entry.raw + " out of 25");
+      list.append(row);
+    }
+    empty.hidden = entries.length > 0;
+    list.hidden = entries.length === 0;
+    clear.disabled = entries.length === 0;
+  }
+
+  // Hide the old history on sign-out, or open the matching patient's history.
+  function setPatient(serverUrl, patientId) {
+    key = serverUrl && patientId
+      ? "stresssignal:who5:" + JSON.stringify([serverUrl.replace(/\/$/, ""), patientId])
+      : null;
+    panel.hidden = !key;
+    panel.open = false;
+    status.textContent = "";
+    render([]);
+    showScore(null);
+    if (!key) return;
+    try {
+      render(read());
+    } catch {
+      empty.hidden = true;
+      status.textContent = "Saved scores are unavailable in this browser.";
+    }
+  }
+
+  // Offer to save only the result currently displayed for a signed-in demo patient.
+  function showScore(raw) {
+    score = raw;
+    save.hidden = !key || raw === null;
+    save.disabled = false;
+  }
+
+  save.addEventListener("click", function () {
+    if (!key || score === null || save.disabled) return;
+    try {
+      const entries = [{ date: new Date().toISOString(), raw: score }, ...read()];
+      localStorage.setItem(key, JSON.stringify(entries));
+      render(entries);
+      panel.open = true;
+      save.disabled = true;
+      status.textContent = "Score saved to WHO-5 history.";
+    } catch {
+      status.textContent = "This browser couldn’t save your score.";
+    }
+  });
+
+  clear.addEventListener("click", function () {
+    if (!key) return;
+    try {
+      localStorage.removeItem(key);
+      render([]);
+      save.disabled = false;
+      panel.querySelector("summary").focus();
+      status.textContent = "WHO-5 history cleared for this demo patient.";
+    } catch {
+      status.textContent = "This browser couldn’t clear your history.";
+    }
+  });
+
+  // Recheck the SMART session when returning to a page from browser history.
+  window.addEventListener("pagehide", () => setPatient(null));
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) location.reload();
+  });
+  return { setPatient, showScore };
+}
+
+const who5History = initializeWho5History();
+
 async function initializeWellbeingCheck() {
   const form = document.getElementById("who5-form");
   const items = document.getElementById("who5-items");
@@ -11,9 +111,15 @@ async function initializeWellbeingCheck() {
 
   let questionnaire;
   try {
-    const definition = await fetch("./who-5-questionnaire.json");
-    if (!definition.ok) throw new Error("Questionnaire unavailable");
-    questionnaire = await definition.json();
+    // Read the preview's embedded Questionnaire so opening index.html from disk still works.
+    const embedded = document.getElementById("who5-questionnaire-data");
+    if (embedded) {
+      questionnaire = JSON.parse(embedded.textContent);
+    } else {
+      const definition = await fetch("./who-5-questionnaire.json");
+      if (!definition.ok) throw new Error("Questionnaire unavailable");
+      questionnaire = await definition.json();
+    }
   } catch {
     status.textContent = "The well-being check could not load. Reload this page to try again.";
     return;
@@ -43,6 +149,7 @@ async function initializeWellbeingCheck() {
     score.textContent = "";
     rawScore.textContent = "";
     followUp.hidden = true;
+    who5History.showScore(null);
   }
 
   form.addEventListener("submit", function (event) {
@@ -81,6 +188,7 @@ async function initializeWellbeingCheck() {
     rawScore.textContent = raw + " out of 25";
     followUp.hidden = percentage >= 50;
     result.hidden = false;
+    who5History.showScore(raw);
     status.textContent = "Well-being score is ready.";
     score.focus();
   });
