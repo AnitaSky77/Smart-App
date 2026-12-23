@@ -268,8 +268,10 @@
     .share-panel > .summary-actions, .share-preview > .summary-actions { margin-top: .8rem; }
     .share-preview, .share-output { margin-top: 1rem; }
     .share-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
-    .share-sections h4 { margin: 0 0 .25rem; font-size: 1rem; }
-    .share-sections ul { margin: 0; padding-inline-start: 1.15rem; }
+    .share-sections details { background: var(--surface); border: 1px solid var(--border); border-radius: .55rem; overflow-wrap: anywhere; }
+    .share-sections summary { padding: .65rem .75rem; min-height: 2.75rem; }
+    .share-sections ul { margin: 0 .75rem .75rem; padding-inline-start: 1.15rem; }
+    .share-sections li + li { margin-top: .25rem; }
     .share-output .summary-actions { margin-block: .55rem; }
     .share-qr {
       box-sizing: border-box;
@@ -351,6 +353,10 @@
       margin-top: 1rem;
     }
     .dashboard-grid > .card { margin: 0; }
+    .patient-header { overflow-wrap: anywhere; }
+    .patient-header h1 { font-size: clamp(1.65rem, 4vw, 2.35rem); }
+    .patient-header details { margin-top: .5rem; }
+    .patient-header summary { padding-block: .4rem; }
     .check-in { background: var(--surface); border-top: 1px solid var(--border); }
     .check-in-fields { grid-template-columns: minmax(0, 1fr); }
     .check-in-fields > div:first-child { padding: .8rem; background: var(--inset); border-radius: .6rem; }
@@ -407,9 +413,30 @@
       </nav>
     </header>
 
-    <section class="intro" aria-labelledby="intro-title">
+    <section class="intro" id="welcome" aria-labelledby="intro-title">
       <h1 id="intro-title">Pause and check in. <span class="intro-sun" aria-hidden="true">☀️</span></h1>
       <p>Reflect on stress and sleep today. When you plan a campus health visit, review and share a sample health record.</p>
+    </section>
+
+    <section class="card patient-header" id="patient-header" aria-labelledby="name" hidden>
+      <h1 id="name"></h1>
+      <details id="patient-details">
+        <summary>Patient details</summary>
+        <dl class="identity">
+          <div>
+            <dt>Birth date</dt>
+            <dd id="birth-date"></dd>
+          </div>
+          <div>
+            <dt>Age</dt>
+            <dd id="age"></dd>
+          </div>
+          <div>
+            <dt>Gender</dt>
+            <dd id="gender"></dd>
+          </div>
+        </dl>
+      </details>
     </section>
 
     <div class="dashboard-grid">
@@ -545,28 +572,6 @@
 
     <section class="card" id="record" aria-labelledby="record-heading" hidden>
         <h2 id="record-heading" class="record-title">My record</h2>
-        <section aria-labelledby="identity-heading">
-          <h3 id="identity-heading">Patient details</h3>
-          <dl class="identity">
-            <div>
-              <dt>Name</dt>
-              <dd id="name"></dd>
-            </div>
-            <div>
-              <dt>Gender</dt>
-              <dd id="gender"></dd>
-            </div>
-            <div>
-              <dt>Birth date</dt>
-              <dd id="birth-date"></dd>
-            </div>
-            <div>
-              <dt>Age</dt>
-              <dd id="age"></dd>
-            </div>
-          </dl>
-        </section>
-
         <section aria-labelledby="results-heading">
           <h3 id="results-heading">Recent results</h3>
           <p id="results-status" class="status" role="status"></p>
@@ -592,12 +597,12 @@
 
         <section class="share-panel" id="share-panel" aria-labelledby="share-heading" hidden>
           <h3 id="share-heading">Share patient summary</h3>
-          <p class="muted card-note">Use a synthetic sandbox patient for this demo. The public demo service hosts the encrypted summary. Anyone with the link has access for one hour.</p>
+          <p class="muted card-note">Synthetic records only. The encrypted summary uses a public demo service. Anyone with the link has access for one hour.</p>
           <div class="summary-actions">
             <button class="secondary-button" id="preview-summary" type="button">Preview summary</button>
           </div>
           <div class="share-preview" id="share-preview" hidden>
-            <p class="muted">The summary includes the patient details and recent results above, plus these sections.</p>
+            <p class="muted">Includes patient details and recent results. Expand a section to review more.</p>
             <div class="share-sections card-note" id="share-sections"></div>
             <div class="summary-actions">
               <button class="primary-button" id="create-health-link" type="button">Create health link</button>
@@ -675,6 +680,8 @@
     signOut.addEventListener("click", function (event) {
       event.preventDefault();
       resetCheckIn();
+      document.getElementById("patient-header").hidden = true;
+      document.getElementById("patient-details").open = false;
       if (typeof who5History !== "undefined") who5History.setPatient(null);
       shareContext = null;
       summaryDraft = null;
@@ -810,12 +817,14 @@
       }
     }
 
-    // Show the Patient resource’s name, gender, birthDate, and age in Patient details.
+    // Show the Patient name above Daily check-in and put the demographics in Patient details.
     function showPatient(patient) {
       document.getElementById("name").textContent = formatName(patient);
       document.getElementById("gender").textContent = patient.gender || notRecorded;
       document.getElementById("birth-date").textContent = patient.birthDate || notRecorded;
       document.getElementById("age").textContent = formatAge(patient.birthDate);
+      document.getElementById("welcome").hidden = true;
+      document.getElementById("patient-header").hidden = false;
       document.getElementById("record").hidden = false;
       document.getElementById("record-connected").hidden = false;
       document.getElementById("record-nav").setAttribute("href", "#record");
@@ -1025,14 +1034,14 @@
       return quantity ? [label, quantity, quantityUnit(resource.valueQuantity)].filter(Boolean).join(" · ") : label;
     }
 
-    // Show the four clinical sections for review. The results shown above use the same signed-in patient.
+    // Group the four clinical lists into closed sections so patients choose what to review.
     function showSummaryPreview(sections, observations) {
       const container = document.getElementById("share-sections");
       container.replaceChildren();
       for (const section of sections) {
-        const group = document.createElement("div");
-        const heading = document.createElement("h4");
-        heading.textContent = section.title;
+        const group = document.createElement("details");
+        const heading = document.createElement("summary");
+        heading.textContent = section.title + (section.rows.length ? " (" + section.rows.length + ")" : "");
         const list = document.createElement("ul");
         const labels = section.rows.length ? section.rows.map(summaryLabel) : ["No information available"];
         for (const text of labels) {
