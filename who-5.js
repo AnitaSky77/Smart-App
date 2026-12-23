@@ -37,10 +37,26 @@ function initializeWho5History() {
     clear.disabled = entries.length === 0;
   }
 
+  // The sandbox's patient picker changes the launch URL, not the source of the FHIR record.
+  function historyServerUrl(serverUrl) {
+    const url = serverUrl.replace(/\/$/, "");
+    const match = url.match(/^(https:\/\/launch\.smarthealthit\.org\/v\/r4\/sim\/)([A-Za-z0-9_-]+)(\/fhir)$/);
+    if (!match) return url;
+    try {
+      const options = JSON.parse(atob(match[2].replace(/-/g, "+").replace(/_/g, "/")));
+      if (!Array.isArray(options) || options[0] !== 3 || typeof options[1] !== "string") return url;
+      options[1] = "";
+      const encoded = btoa(JSON.stringify(options)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+      return match[1] + encoded + match[3];
+    } catch {
+      return url;
+    }
+  }
+
   // Hide the old history on sign-out, or open the matching patient's history.
   function setPatient(serverUrl, patientId) {
     key = serverUrl && patientId
-      ? "stresssignal:who5:" + JSON.stringify([serverUrl.replace(/\/$/, ""), patientId])
+      ? "stresssignal:who5:" + JSON.stringify([historyServerUrl(serverUrl), patientId])
       : null;
     panel.hidden = !key;
     panel.open = false;

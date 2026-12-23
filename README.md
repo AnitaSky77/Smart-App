@@ -8,7 +8,7 @@ StressSignal Campus is a SMART on FHIR demo for college students. Students use a
 
 1. Open [StressSignal Campus](https://anitasky77.github.io/Smart-App/). The **Daily check-in** and optional WHO-5 are available immediately.
 2. For a quick check-in demo, choose **6 out of 10** for stress, enter **7 hours** of sleep, and select **Save check-in**. Look for the confirmation, then select **Clear check-in**.
-3. Select **Sign in to view record**. On the SMART Health IT **Patient Login** screen, choose a synthetic patient, select **Login**, then select **Approve**.
+3. Select **Sign in to view record**. The SMART Health IT **Patient Login** screen preselects **Val Mertz**, a synthetic college-age patient. Select **Login**, then **Approve**. Use **Choose another demo patient** to open the regular sandbox picker.
 4. The sandbox returns you to `index.html`. The patient’s name appears above **Daily check-in**. Expand **Patient details** for birth date, age, and gender. Select **Open my record** to review **Recent results** and follow [the sharing steps](#requirement-6-kill-the-clipboard-sharing).
 5. Select **Sign out** to return to the welcome screen. If you signed in with an earlier version and the summary fails to load, sign out and sign in again to approve the current read permissions.
 
@@ -18,10 +18,10 @@ The live site is already configured for a **patient standalone launch**. The app
 
 Start from the [live app](https://anitasky77.github.io/Smart-App/) in a fresh private window for an empty history. Use the same window throughout this walkthrough.
 
-1. Select **Sign in to view record**. Choose **Ada Lovelace** or another synthetic patient, then select **Login** and **Approve**. Point to the patient's name above **Daily check-in**.
+1. Select **Sign in to view record**. Keep **Val Mertz** selected, then select **Login** and **Approve**. Point to the patient's name above **Daily check-in**.
 2. Return to **Check-in** and open **2-week well-being check (WHO-5)**. Pick **More than half of the time** for all five statements and select **View score**. The result shows **60% of the maximum score** and **15 out of 25**.
 3. Select **Save score to history**. **WHO-5 history** opens and shows a dated row with both scores. Reload the page and reopen the dropdown to verify the row is still there.
-4. Select **Sign out**. The history is hidden. Sign in as a different synthetic patient, such as **Adalberto Hartmann**, and confirm their name at the top of the page. Expand **WHO-5 history**. The second patient's history says **No saved scores yet**.
+4. Select **Sign out**. The history is hidden. Select **Choose another demo patient**, pick a different synthetic patient, and confirm their name at the top of the page. Expand **WHO-5 history**. The second patient's history says **No saved scores yet**.
 5. Sign out and sign back in as the first patient. Open **WHO-5 history** and show the same dated row. After the demo, use **Clear history** to delete the saved scores for the patient currently signed in.
 
 ## Requirement 1. Working app and clear purpose
@@ -56,13 +56,13 @@ GET MedicationRequest?patient={id}&_count=50
 GET Immunization?patient={id}&_count=50
 ```
 
-The app checks each returned resource's patient or subject reference against the selected patient. The Observation search uses LOINC `8302-2` for height, `85354-9` for the blood pressure panel, `8480-6` and `8462-4` for systolic and diastolic pressure, `2085-9` for HDL, and `13457-7` for LDL. Read the implementation in [the dashboard code](index.html#L774-L873) and [the summary code](index.html#L1014-L1025).
+The app checks each returned resource's patient or subject reference against the selected patient. The Observation search uses LOINC `8302-2` for height, `85354-9` for the blood pressure panel, `8480-6` and `8462-4` for systolic and diastolic pressure, `2085-9` for HDL, and `13457-7` for LDL. Read the implementation in [the dashboard code](index.html#L775-L874) and [the summary code](index.html#L1015-L1026).
 
 ## Requirement 3. SMART workflow and settings
 
 | Setting | Live demo configuration |
 | --- | --- |
-| Launch type | Patient standalone. **Sign in to view record** opens `launch.html`. The sandbox launch option `3` opens the patient picker. The sandbox returns the authorized patient context with the token response. |
+| Launch type | Patient standalone. **Sign in to view record** opens `launch.html`. The sandbox launch option `3` starts patient standalone sign-in. The default launch preselects Val Mertz, and **Choose another demo patient** opens the regular picker. The sandbox returns the authorized patient context with the token response. |
 | FHIR base URL (`iss`) | `launch.html` constructs a SMART Health IT sandbox URL under `https://launch.smarthealthit.org/v/r4/sim/` that ends in `/fhir`. The SMART client uses the server's SMART configuration to discover the authorization and token endpoints. When the server advertises S256, the library uses PKCE to bind the code exchange to the browser session. |
 | Client ID | `my_web_app` identifies this public sandbox app. The access token received after approval authorizes the FHIR requests. The sandbox client uses no embedded secret. |
 | Redirect URI | `https://anitasky77.github.io/Smart-App/index.html`. The library resolves the relative `index.html` setting to this full URL. The return URL needs to match the URI allowed by the authorization server. |
@@ -75,7 +75,7 @@ launch/patient openid fhirUser patient/Patient.read patient/Observation.read pat
 
 `launch/patient` requests patient context, `openid` requests OpenID Connect sign-in, and `fhirUser` requests the identity of the signed-in FHIR user. Each `patient/<Resource>.read` scope requests read access for the selected patient. The resource table above explains how the app uses each permission. The server determines which scopes to grant.
 
-The `fhirclient` 3.0.1 library handles the OAuth flow. [`FHIR.oauth2.authorize()`](launch.html#L28-L43) sends the browser to the sandbox for patient selection and approval. The sandbox redirects to the app with an authorization code. [`FHIR.oauth2.ready()`](index.html#L774-L800) processes the return, exchanges the code for an access token, and resolves to the client used for the Patient read and subsequent FHIR requests. [HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
+The `fhirclient` 3.0.1 library handles the OAuth flow. [`FHIR.oauth2.authorize()`](launch.html#L30-L45) sends the browser to the sandbox for patient selection and approval. The sandbox redirects to the app with an authorization code. [`FHIR.oauth2.ready()`](index.html#L775-L801) processes the return, exchanges the code for an access token, and resolves to the client used for the Patient read and subsequent FHIR requests. [HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
 
 ## Requirement 4. Accurate and understandable information
 

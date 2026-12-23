@@ -6,7 +6,7 @@
   <title>StressSignal Campus</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer></script>
-  <script src="./who-5.js?v=history-1" defer></script>
+  <script src="./who-5.js?v=history-2" defer></script>
   <meta name="description" content="Check in on stress and sleep and prepare for a campus health visit with a sample health record.">
   <style>
     :root {
@@ -492,6 +492,7 @@
         <p id="record-status" class="status" role="status"></p>
         <div id="signed-out">
           <a class="primary-button button-link" href="./launch.html">Sign in to view record</a>
+          <p class="card-note"><a href="./launch.html?patient=choose">Choose another demo patient</a></p>
         </div>
         <a class="primary-button button-link" id="record-connected" href="#record" hidden>Open my record</a>
       </section>
