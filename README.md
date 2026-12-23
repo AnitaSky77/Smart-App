@@ -1,6 +1,6 @@
 # StressSignal Campus
 
-[Open the live app](https://anitasky77.github.io/Smart-App/) · [GitHub repository](https://github.com/AnitaSky77/Smart-App) · [WHO‑5 FHIR examples](#who-5-fhir-examples)
+[Open the live app](https://anitasky77.github.io/Smart-App/) · [GitHub repository](https://github.com/AnitaSky77/Smart-App) · [WHO-5 history demo](#save-and-verify-a-who-5-score) · [WHO‑5 FHIR examples](#who-5-fhir-examples)
 
 StressSignal Campus is a SMART on FHIR demo for college students. Students use a stress and sleep check-in to reflect on their day. When preparing for a campus health visit, they use **My record** to review recent results and share a short health summary. The demo uses synthetic records from the SMART Health IT R4 sandbox.
 
@@ -13,6 +13,16 @@ StressSignal Campus is a SMART on FHIR demo for college students. Students use a
 5. Select **Sign out** to return to the welcome screen. If you signed in with an earlier version and the summary fails to load, sign out and sign in again to approve the current read permissions.
 
 The live site is already configured for a **patient standalone launch**. The app supplies the sandbox URL, public client ID, scopes, and redirect URI. Use only the synthetic patients in the sandbox.
+
+## Save and verify a WHO-5 score
+
+Start from the [live app](https://anitasky77.github.io/Smart-App/) in a fresh private window for an empty history. Use the same window throughout this walkthrough.
+
+1. Select **Sign in to view record**. Choose **Ada Lovelace** or another synthetic patient, then select **Login** and **Approve**. Select **Open my record** and point to the patient's name.
+2. Return to **Check-in** and open **2-week well-being check (WHO-5)**. Pick **More than half of the time** for all five statements and select **View score**. The result shows **60% of the maximum score** and **15 out of 25**.
+3. Select **Save score to history**. **WHO-5 history** opens and shows a dated row with both scores. Reload the page and reopen the dropdown to verify the row is still there.
+4. Select **Sign out**. The history is hidden. Sign in as a different synthetic patient, such as **Adalberto Hartmann**, and confirm their name under **My record**. Return to **Check-in** and expand **WHO-5 history**. The second patient's history says **No saved scores yet**.
+5. Sign out and sign back in as the first patient. Open **WHO-5 history** and show the same dated row. After the demo, use **Clear history** to delete the saved scores for the patient currently signed in.
 
 ## Requirement 1. Working app and clear purpose
 
@@ -78,7 +88,8 @@ The `fhirclient` 3.0.1 library handles the OAuth flow. [`FHIR.oauth2.authorize()
 
 - Use a synthetic sandbox patient and made-up check-in values for demonstrations. The app reads FHIR records and performs no writes to the FHIR server.
 - The SMART client handles access tokens in the browser session. Sign-out clears the app's session storage. Keep passwords and tokens out of repository files, screenshots, and recordings.
-- Daily check-in and WHO-5 answers stay in page memory for the current visit. Reloading or signing out clears the entries. The support section gives students the service names to find in their own campus directory. The demo displays selected results and summary sections for review.
+- Daily check-in entries and individual WHO-5 answers stay in page memory until reload or sign-out. When you select **Save score to history**, the browser stores the date and raw score for the signed-in synthetic patient and calculates the percentage for display. Saved scores survive reload and sign-out in the same browser. They stay separate from the FHIR record and shared health summary. **Clear history** removes only the signed-in demo patient's saved scores.
+- The support section gives students the service names to find in their own campus directory. The demo displays selected results and summary sections for review.
 
 ## Requirement 6. Kill the Clipboard sharing
 
