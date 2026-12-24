@@ -23,7 +23,7 @@ For an empty history, begin in a fresh private window. Use the same window throu
 
 WHO estimates that nearly one in seven people worldwide lived with a mental disorder in 2023. A review of college-student studies found that students often try to manage concerns on their own, are unsure where to turn, or feel they do not need professional support. [WHO global estimates](https://www.who.int/news-room/fact-sheets/detail/mental-disorders) · [College student help-seeking review](https://pmc.ncbi.nlm.nih.gov/articles/PMC12447698/)
 
-StressSignal Campus gives students a place to reflect on stress and sleep and check their well-being over the past two weeks using the optional WHO-5. A score below WHO’s suggested threshold prompts students to consider contacting campus health or counseling. A WHO-5 score measures self-reported well-being and cannot diagnose a condition. Students may reach out for support at any score. [WHO-5 scoring guide](https://cdn.who.int/media/docs/default-source/mental-health/who-5_english-original4da539d6ed4b49389e3afe47cda2326a.pdf?download=true#page=7)
+StressSignal Campus gives students a place to reflect on stress and sleep and check their well-being over the past two weeks using the optional WHO-5. A score below WHO’s suggested threshold prompts students to consider contacting campus health or counseling. A WHO-5 score measures self-reported well-being and cannot diagnose a condition. The score screen links to **When to reach out**, with examples and directions to campus services. Students may reach out for support at any score. [WHO-5 scoring guide](https://cdn.who.int/media/docs/default-source/mental-health/who-5_english-original4da539d6ed4b49389e3afe47cda2326a.pdf?download=true#page=7)
 
 The [starter app](https://github.com/samoanGuy7/Smart-App/blob/main/README.md) displayed patient identity after sign-in. StressSignal Campus adds the check-ins, a seven-day history, campus support information, and a way to review recent FHIR results and share a short health summary before a visit.
 
@@ -51,7 +51,7 @@ GET MedicationRequest?patient={id}&_count=50
 GET Immunization?patient={id}&_count=50
 ```
 
-The app checks each returned resource's patient or subject reference against the selected patient. The Observation search uses LOINC `8302-2` for height, `85354-9` for the blood pressure panel, `8480-6` and `8462-4` for systolic and diastolic pressure, `2085-9` for HDL, and `13457-7` for LDL. Read the implementation in [the dashboard code](index.html#L858-L958) and [the summary code](index.html#L1099-L1111).
+The app checks each returned resource's patient or subject reference against the selected patient. The Observation search uses LOINC `8302-2` for height, `85354-9` for the blood pressure panel, `8480-6` and `8462-4` for systolic and diastolic pressure, `2085-9` for HDL, and `13457-7` for LDL. Read the implementation in [the dashboard code](index.html#L867-L967) and [the summary code](index.html#L1108-L1120).
 
 ## Requirement 3. SMART workflow and settings
 
@@ -70,7 +70,7 @@ launch/patient openid fhirUser patient/Patient.read patient/Observation.read pat
 
 `launch/patient` requests patient context, `openid` requests OpenID Connect sign-in, and `fhirUser` requests the identity of the signed-in FHIR user. Each `patient/<Resource>.read` scope requests read access for the selected patient. The resource table above explains how the app uses each permission. The server determines which scopes to grant.
 
-The `fhirclient` 3.0.1 library handles the OAuth flow. [`FHIR.oauth2.authorize()`](launch.html#L30-L45) sends the browser to the sandbox for patient selection and approval. The sandbox redirects to the app with an authorization code. [`FHIR.oauth2.ready()`](index.html#L858-L884) processes the return, exchanges the code for an access token, and resolves to the client used for the Patient read and subsequent FHIR requests. [HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
+The `fhirclient` 3.0.1 library handles the OAuth flow. [`FHIR.oauth2.authorize()`](launch.html#L30-L45) sends the browser to the sandbox for patient selection and approval. The sandbox redirects to the app with an authorization code. [`FHIR.oauth2.ready()`](index.html#L867-L893) processes the return, exchanges the code for an access token, and resolves to the client used for the Patient read and subsequent FHIR requests. [HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
 
 ## Requirement 4. Accurate and understandable information
 

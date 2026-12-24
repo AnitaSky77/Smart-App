@@ -361,6 +361,9 @@
     .resources { display: grid; gap: .65rem; margin: .8rem 0 0; padding: 0; list-style: none; }
     .resources li { padding: .7rem .8rem; background: var(--inset); border-radius: .5rem; }
     .resources li p { color: var(--muted); font-size: .925rem; margin-top: .15rem; }
+    .support-guide { margin-top: .85rem; padding-bottom: .85rem; border-bottom: 1px solid var(--border); }
+    .support-guide p { margin-top: .35rem; }
+    .support-guide .support-source { font-size: .9rem; }
     .share-panel { background: var(--inset); padding: 1rem; border: 1px solid var(--border); border-radius: .65rem; }
 
     .wellbeing > summary { color: var(--text); font-size: 1.25rem; font-weight: 700; }
@@ -508,6 +511,7 @@
         <p class="muted">Higher scores reflect higher self-reported well-being over the past two weeks.</p>
         <p class="muted">WHO-5 suggests further assessment for scores below <strong>50%</strong> (raw score below <strong>13 out of 25</strong>).</p>
         <p class="wellbeing-follow-up" id="who5-follow-up" hidden>Your score is below the WHO-5’s suggested threshold for further assessment. Consider talking with someone at campus health or counseling.</p>
+        <p class="muted">Reach out at any score if you’d like support. <a href="#campus-support">Find campus support</a>.</p>
         <p><a href="https://cdn.who.int/media/docs/default-source/mental-health/who-5_english-original4da539d6ed4b49389e3afe47cda2326a.pdf?download=true#page=7" target="_blank" rel="noopener noreferrer">Read the official WHO-5 scoring guide</a></p>
         <button class="secondary-button" id="who5-save-history" type="button" hidden>Save score to history</button>
       </div>
@@ -544,10 +548,15 @@
 
     <section class="card" id="campus-support" aria-labelledby="support-heading">
         <h2 id="support-heading">Find campus support</h2>
-        <p class="muted card-note">Search your school’s official student services directory for these services.</p>
+        <div class="support-guide">
+          <h3>When to reach out</h3>
+          <p>If stress, low mood, or worry keeps coming back, gets worse, or makes it harder to sleep, attend class, or get through your day, consider talking with a counselor or health professional. You’re welcome to reach out whenever you’d like support.</p>
+          <p class="support-source"><a href="https://www.nimh.nih.gov/health/publications/my-mental-health-do-i-need-help" target="_blank" rel="noopener noreferrer">NIMH guide to seeking help</a></p>
+        </div>
+        <p class="muted card-note">Start with your school’s official student services directory. Search for:</p>
         <ul class="resources">
-          <li><h3>Counseling services</h3><p>Ask about individual counseling or student support groups.</p></li>
-          <li><h3>Student health center</h3><p>Find clinic hours, routine appointments, and vaccine services.</p></li>
+          <li><h3>Counseling services</h3><p>Ask how to book a first appointment or join a support group.</p></li>
+          <li><h3>Student health center</h3><p>Book a visit for sleep, stress, or other health concerns, and ask about referrals.</p></li>
           <li><h3>Academic advising</h3><p>Talk through a heavy course load or find tutoring.</p></li>
         </ul>
     </section>
