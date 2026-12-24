@@ -21,7 +21,7 @@ For an empty history, begin in a fresh private window. Use the same window throu
 
 ## Requirement 1. Working app and clear purpose
 
-StressSignal Campus helps college students reflect on their well-being and prepare for a campus health visit. The starter app displayed patient identity after sign-in. StressSignal Campus adds stress and sleep check-ins, a seven-day history, the optional WHO-5, recent FHIR results, and a shareable health summary. Students may use both check-in forms before signing in.
+StressSignal Campus helps college students reflect on their well-being and prepare for a campus health visit. The [starter app](https://github.com/samoanGuy7/Smart-App/blob/main/README.md) displayed patient identity after sign-in. StressSignal Campus adds stress and sleep check-ins, a seven-day history, the optional WHO-5, recent FHIR results, and a shareable health summary. Students may use both check-in forms before signing in.
 
 ## Requirement 2. FHIR data retrieval and use
 
