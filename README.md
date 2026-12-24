@@ -21,11 +21,19 @@ For an empty history, begin in a fresh private window. Use the same window throu
 
 ## Requirement 1. Working app and clear purpose
 
-WHO estimates that nearly one in seven people worldwide lived with a mental disorder in 2023. A review of college-student studies found that students often try to manage concerns on their own, are unsure where to turn, or feel they do not need professional support. [WHO global estimates](https://www.who.int/news-room/fact-sheets/detail/mental-disorders) · [College student help-seeking review](https://pmc.ncbi.nlm.nih.gov/articles/PMC12447698/)
+**Who it’s for.** College students who want to check in on their well-being and are unsure when or where to reach out for support.
 
-StressSignal Campus gives students a place to reflect on stress and sleep and check their well-being over the past two weeks using the optional WHO-5. A score below WHO’s suggested threshold prompts students to consider contacting campus health or counseling. A WHO-5 score measures self-reported well-being and cannot diagnose a condition. The score screen links to **When to reach out**, with examples and directions to campus services. Students may reach out for support at any score. [WHO-5 scoring guide](https://cdn.who.int/media/docs/default-source/mental-health/who-5_english-original4da539d6ed4b49389e3afe47cda2326a.pdf?download=true#page=7)
+**The problem.** Mental health is a global concern. WHO estimates that nearly one in seven people worldwide lived with a mental disorder in 2023. A review of college-student studies found that students often try to handle concerns on their own or are unsure where to get help. [WHO global estimates](https://www.who.int/news-room/fact-sheets/detail/mental-disorders) · [College student help-seeking review](https://pmc.ncbi.nlm.nih.gov/articles/PMC12447698/)
 
-The [starter app](https://github.com/samoanGuy7/Smart-App/blob/main/README.md) displayed patient identity after sign-in. StressSignal Campus adds the check-ins, a seven-day history, campus support information, and a way to review recent FHIR results and share a short health summary before a visit.
+During my undergraduate studies, I researched depression, anxiety, and stress among 516 undergraduate management students in Kathmandu, Nepal. In that study, 43% of participants scored above the normal range for stress. That finding helped shape StressSignal Campus. I wanted students to have a simple way to check in on their well-being and find campus support when they’re unsure where to turn. [Read the published study](https://doi.org/10.38207/JCMPHR/2022/AUG03060382)
+
+**What the app provides**
+
+- **Check in.** Log daily stress and optional sleep hours. After signing in as a demo patient, review saved entries under **Your last 7 days**.
+- **Find support.** Complete the optional WHO-5 to reflect on the past two weeks. A score below WHO’s suggested threshold prompts students to consider campus health or counseling. The app shows how to find these services at any score. [WHO-5 scoring guide](https://cdn.who.int/media/docs/default-source/mental-health/who-5_english-original4da539d6ed4b49389e3afe47cda2326a.pdf?download=true#page=7)
+- **Prepare for a visit.** Review recent results from the synthetic patient’s FHIR record and share a short health summary using a SMART Health Link or QR code.
+
+**What I added.** The [starter app](https://github.com/samoanGuy7/Smart-App/blob/main/README.md) displayed patient identity after SMART sign-in. I added the well-being check-ins and history, guidance on reaching out for support, recent FHIR results, and summary sharing.
 
 ## Requirement 2. FHIR data retrieval and use
 
