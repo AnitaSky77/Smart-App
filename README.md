@@ -2,7 +2,7 @@
 
 [Open the live app](https://anitasky77.github.io/Smart-App/) · [WHO-5 history demo](#save-and-verify-a-who-5-score) · [WHO-5 FHIR examples](#who-5-fhir-examples)
 
-StressSignal Campus is a SMART on FHIR demo for college students. Students use a stress and sleep check-in to reflect on their day. When preparing for a campus health visit, they use **My record** to review recent results and share a short health summary. The demo uses synthetic records from the SMART Health IT R4 sandbox.
+StressSignal Campus is a SMART on FHIR demo that helps college students track their well-being, recognize when a conversation with campus health or counseling might help, and prepare for a visit. The demo uses synthetic records from the SMART Health IT R4 sandbox.
 
 ## Launch the live demo
 
@@ -21,7 +21,11 @@ For an empty history, begin in a fresh private window. Use the same window throu
 
 ## Requirement 1. Working app and clear purpose
 
-StressSignal Campus helps college students reflect on their well-being and prepare for a campus health visit. The [starter app](https://github.com/samoanGuy7/Smart-App/blob/main/README.md) displayed patient identity after sign-in. StressSignal Campus adds stress and sleep check-ins, a seven-day history, the optional WHO-5, recent FHIR results, and a shareable health summary. Students may use both check-in forms before signing in.
+WHO estimates that nearly one in seven people worldwide lived with a mental disorder in 2023. A review of college-student studies found that students often try to manage concerns on their own, are unsure where to turn, or feel they do not need professional support. [WHO global estimates](https://www.who.int/news-room/fact-sheets/detail/mental-disorders) · [College student help-seeking review](https://pmc.ncbi.nlm.nih.gov/articles/PMC12447698/)
+
+StressSignal Campus gives students a place to reflect on stress and sleep and check their well-being over the past two weeks using the optional WHO-5. A score below WHO’s suggested threshold prompts students to consider contacting campus health or counseling. A WHO-5 score measures self-reported well-being and cannot diagnose a condition. Students may reach out for support at any score. [WHO-5 scoring guide](https://cdn.who.int/media/docs/default-source/mental-health/who-5_english-original4da539d6ed4b49389e3afe47cda2326a.pdf?download=true#page=7)
+
+The [starter app](https://github.com/samoanGuy7/Smart-App/blob/main/README.md) displayed patient identity after sign-in. StressSignal Campus adds the check-ins, a seven-day history, campus support information, and a way to review recent FHIR results and share a short health summary before a visit.
 
 ## Requirement 2. FHIR data retrieval and use
 
