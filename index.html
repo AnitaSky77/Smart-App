@@ -87,7 +87,7 @@
     .field-label { display: block; font-weight: 650; }
     .optional, .scale-labels, .muted { color: var(--muted); }
     .optional { font-size: .9rem; font-weight: 400; }
-    .form-heading, .card-heading {
+    .form-heading {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
@@ -149,23 +149,13 @@
       border-radius: .2rem;
     }
 
-    .demo-label {
-      color: var(--teal);
-      background: var(--inset);
-      border: 1px solid var(--border);
-      border-radius: .35rem;
-      padding: .12rem .45rem;
-      font-size: .85rem;
-      white-space: nowrap;
-    }
-
     .card-note { margin-top: .4rem; }
     .trend-chart {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: .3rem;
       margin: .8rem 0 .45rem;
-      padding: .7rem .5rem .35rem;
+      padding: 1.15rem .5rem .35rem;
       list-style: none;
       background: var(--inset);
       border-radius: .5rem;
@@ -192,6 +182,7 @@
       background: var(--teal);
       border-radius: .25rem .25rem 0 0;
     }
+    .bar-missing { color: var(--muted); font-weight: 650; }
 
     .bar-value {
       position: absolute;
@@ -442,7 +433,7 @@
     <div class="dashboard-grid">
       <section class="card check-in" id="daily-check-in" aria-labelledby="check-in-heading">
         <h2 id="check-in-heading">Daily check-in</h2>
-        <p class="muted card-note" id="check-in-privacy">Your answers stay in this page until you leave or reload.</p>
+        <p class="muted card-note" id="check-in-privacy">While signed out, your answers stay on this page until you leave or reload.</p>
         <form id="check-in-form" class="check-in-form" aria-describedby="check-in-privacy" autocomplete="off" novalidate>
           <div class="check-in-fields">
             <div>
@@ -537,27 +528,18 @@
 
     <div class="wellness-grid">
         <section class="card" aria-labelledby="trend-heading">
-          <div class="card-heading">
-            <h2 id="trend-heading">Weekly stress trend</h2>
-            <span class="demo-label">Demo data</span>
+          <h2 id="trend-heading">Your last 7 days</h2>
+          <p class="muted card-note" id="trend-note">Sign in with a demo patient to save and see daily check-ins.</p>
+          <div id="daily-history" hidden>
+            <ol id="check-in-chart" class="trend-chart" aria-hidden="true"></ol>
+            <details id="daily-history-details">
+              <summary>View daily check-ins</summary>
+              <table class="score-table" aria-label="Daily check-ins for the last seven days">
+                <thead><tr><th scope="col">Day</th><th scope="col">Stress out of 10</th><th scope="col">Sleep (hours)</th></tr></thead>
+                <tbody id="check-in-days"></tbody>
+              </table>
+            </details>
           </div>
-          <p class="muted card-note">Seven example scores show how a week of check-ins could look.</p>
-          <ol id="demo-chart" class="trend-chart" aria-hidden="true"></ol>
-          <details>
-            <summary>View daily scores</summary>
-            <table class="score-table" aria-label="Demo stress scores by day">
-              <thead><tr><th scope="col">Day</th><th scope="col">Score out of 10</th></tr></thead>
-              <tbody id="demo-scores">
-                <tr><th scope="row">Monday</th><td>4</td></tr>
-                <tr><th scope="row">Tuesday</th><td>6</td></tr>
-                <tr><th scope="row">Wednesday</th><td>5</td></tr>
-                <tr><th scope="row">Thursday</th><td>7</td></tr>
-                <tr><th scope="row">Friday</th><td>4</td></tr>
-                <tr><th scope="row">Saturday</th><td>3</td></tr>
-                <tr><th scope="row">Sunday</th><td>4</td></tr>
-              </tbody>
-            </table>
-          </details>
         </section>
 
     <section class="card" id="campus-support" aria-labelledby="support-heading">
@@ -654,9 +636,17 @@
     const sleepError = document.getElementById("sleep-error");
     const checkInStatus = document.getElementById("check-in-status");
     const clearCheckIn = document.getElementById("clear-check-in");
+    const checkInPrivacy = document.getElementById("check-in-privacy");
+    const dailyHistory = document.getElementById("daily-history");
+    const trendNote = document.getElementById("trend-note");
+    const checkInChart = document.getElementById("check-in-chart");
+    const checkInDays = document.getElementById("check-in-days");
+    const dayLabel = new Intl.DateTimeFormat(undefined, { weekday: "short" });
+    const dayWithDate = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" });
 
-    // This entry belongs to the current page visit and goes away when the page reloads.
+    // Guests use page memory. A verified sandbox patient gets a browser history.
     let checkIn = null;
+    let checkInPatient = null;
     let shareContext = null;
     let summaryDraft = null;
     const summarySections = [
@@ -680,7 +670,7 @@
     // Clear the page’s check-in and the SMART session, then return to the sign-in links.
     signOut.addEventListener("click", function (event) {
       event.preventDefault();
-      resetCheckIn();
+      setCheckInPatient(null);
       document.getElementById("patient-header").hidden = true;
       document.getElementById("patient-details").open = false;
       if (typeof who5History !== "undefined") who5History.setPatient(null);
@@ -693,8 +683,17 @@
 
     stressInput.addEventListener("change", showStressValue);
     clearCheckIn.addEventListener("click", function () {
+      if (checkInPatient) {
+        try {
+          localStorage.removeItem(checkInKey(new Date()));
+        } catch {
+          checkInStatus.textContent = "This browser couldn’t clear today’s saved check-in.";
+          return;
+        }
+        renderCheckInHistory();
+      }
       resetCheckIn();
-      checkInStatus.textContent = "Check-in cleared.";
+      checkInStatus.textContent = checkInPatient ? "Today’s check-in cleared." : "Check-in cleared.";
       stressInput.focus();
     });
     checkInForm.addEventListener("submit", saveCheckIn);
@@ -715,8 +714,7 @@
       clearCheckIn.hidden = true;
     }
 
-    // Read the current stress score and optional sleep hours. Save valid values in
-    // page memory and show the student a confirmation below the form.
+    // Save valid scores for today in the selected patient's history, or in page memory for guests.
     function saveCheckIn(event) {
       event.preventDefault();
       const stress = stressInput.value === "" ? NaN : Number(stressInput.value);
@@ -732,7 +730,18 @@
         return;
       }
 
-      const confirmation = checkIn ? "Check-in updated for this visit." : "Check-in saved for this visit.";
+      let confirmation = checkIn ? "Check-in updated for this visit." : "Check-in saved for this visit.";
+      if (checkInPatient) {
+        const today = new Date();
+        try {
+          confirmation = readDailyCheckIn(today) ? "Today’s check-in updated." : "Today’s check-in saved.";
+          localStorage.setItem(checkInKey(today), JSON.stringify({ stress, sleep }));
+        } catch {
+          checkInStatus.textContent = "This browser couldn’t save your check-in history.";
+          return;
+        }
+        renderCheckInHistory();
+      }
       checkIn = { stress, sleep };
       clearCheckIn.hidden = false;
       const sleepSummary = checkIn.sleep === null ? "" : " Sleep " + checkIn.sleep +
@@ -746,28 +755,102 @@
       message.textContent = text;
     }
 
-    // Draw the seven demo bars from the day and score columns in the accessible table.
-    function drawDemoTrend() {
-      const chart = document.getElementById("demo-chart");
-      for (const row of document.querySelectorAll("#demo-scores tr")) {
-        const day = row.cells[0].textContent;
-        const score = row.cells[1].textContent;
+    // Use the browser's calendar date and the authorized demo patient for each daily entry.
+    function checkInKey(date) {
+      const day = [date.getFullYear(), date.getMonth() + 1, date.getDate()].join("-");
+      return "stresssignal:daily:r4:" + checkInPatient + ":" + day;
+    }
+
+    // Read today's or a previous day's score while preserving zero and optional sleep.
+    function readDailyCheckIn(date) {
+      const stored = localStorage.getItem(checkInKey(date));
+      let entry;
+      try {
+        entry = JSON.parse(stored);
+      } catch {
+        return null;
+      }
+      if (!Number.isInteger(entry?.stress) || entry.stress < 0 || entry.stress > 10) return null;
+      const sleep = Number.isFinite(entry.sleep) && entry.sleep >= 0 && entry.sleep <= 24 ? entry.sleep : null;
+      return { stress: entry.stress, sleep };
+    }
+
+    // Hide the guest's draft and load today's saved fields after the demo patient is verified.
+    function setCheckInPatient(patientId) {
+      checkInPatient = patientId || null;
+      resetCheckIn();
+      checkInPrivacy.textContent = checkInPatient
+        ? "Save one check-in per day for this demo patient in this browser."
+        : "While signed out, your answers stay on this page until you leave or reload.";
+      document.getElementById("daily-history-details").open = false;
+      const today = renderCheckInHistory();
+      if (!today) return;
+      checkIn = today;
+      stressInput.value = String(today.stress);
+      sleepInput.value = today.sleep === null ? "" : String(today.sleep);
+      clearCheckIn.hidden = false;
+      showStressValue();
+    }
+
+    // Show the seven calendar days ending today. Missing entries get a gap and a text label.
+    function renderCheckInHistory() {
+      checkInChart.replaceChildren();
+      checkInDays.replaceChildren();
+      dailyHistory.hidden = true;
+      if (!checkInPatient) {
+        trendNote.textContent = "Sign in with a demo patient to save and see daily check-ins.";
+        return null;
+      }
+      const today = new Date();
+      let days;
+      try {
+        days = Array.from({ length: 7 }, (_, index) => {
+          const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6 + index, 12);
+          return { date, entry: readDailyCheckIn(date) };
+        });
+      } catch {
+        trendNote.textContent = "Saved check-ins are unavailable in this browser.";
+        return null;
+      }
+
+      for (const [index, { date, entry }] of days.entries()) {
+        const isToday = index === days.length - 1;
         const column = document.createElement("li");
         const track = document.createElement("div");
-        const bar = document.createElement("div");
-        const value = document.createElement("span");
         const label = document.createElement("span");
         track.className = "bar-track";
-        bar.className = "trend-bar";
-        bar.style.setProperty("--score", score);
-        value.className = "bar-value";
-        value.textContent = score;
-        label.textContent = day.slice(0, 3);
-        bar.append(value);
-        track.append(bar);
+        label.textContent = isToday ? "Today" : dayLabel.format(date);
+        if (entry) {
+          const bar = document.createElement("div");
+          const value = document.createElement("span");
+          bar.className = "trend-bar";
+          bar.style.setProperty("--score", entry.stress);
+          value.className = "bar-value";
+          value.textContent = entry.stress;
+          bar.append(value);
+          track.append(bar);
+        } else {
+          const gap = document.createElement("span");
+          gap.className = "bar-missing";
+          gap.textContent = "–";
+          track.append(gap);
+        }
         column.append(track, label);
-        chart.append(column);
+        checkInChart.append(column);
+
+        const row = checkInDays.insertRow();
+        const day = document.createElement("th");
+        day.scope = "row";
+        day.textContent = isToday ? "Today · " + dayWithDate.format(date) : dayWithDate.format(date);
+        row.append(day);
+        row.insertCell().textContent = entry ? entry.stress : "No check-in";
+        row.insertCell().textContent = entry?.sleep ?? "—";
       }
+      trendNote.textContent = days.some(day => day.entry)
+        ? "Saved in this browser. A dash in the chart means no check-in."
+        : "No check-ins yet. Save one to see today’s score.";
+      dailyHistory.hidden = false;
+      return days[days.length - 1].entry;
     }
 
     // Finish SMART sign-in and read the authorized Patient first. Show identity
@@ -810,6 +893,7 @@
         return null;
       });
       if (patient.id === client.patient.id && isDemoSandbox(client)) {
+        setCheckInPatient(patient.id);
         if (typeof who5History !== "undefined") {
           who5History.setPatient(client.getState("serverUrl"), patient.id);
         }
@@ -1280,7 +1364,6 @@
     }
 
     resetCheckIn();
-    drawDemoTrend();
     document.addEventListener("DOMContentLoaded", loadRecord, { once: true });
   </script>
   <!-- Keep this copy in sync with who-5-questionnaire.json so the Desktop preview works offline. -->

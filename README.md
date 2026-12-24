@@ -7,7 +7,7 @@ StressSignal Campus is a SMART on FHIR demo for college students. Students use a
 ## Launch the live demo
 
 1. Open [StressSignal Campus](https://anitasky77.github.io/Smart-App/). The **Daily check-in** and optional WHO-5 are available immediately.
-2. For a quick check-in demo, choose **6 out of 10** for stress, enter **7 hours** of sleep, and select **Save check-in**. Look for the confirmation, then select **Clear check-in**.
+2. For a quick check-in demo, choose **6 out of 10** for stress, enter **7 hours** of sleep, and select **Save check-in**. The guest check-in stays on the page. To add a score to **Your last 7 days**, sign in first and save from **Daily check-in**.
 3. Select **Sign in to view record**. The SMART Health IT **Patient Login** screen preselects **Val Mertz**, a synthetic college-age patient. Select **Login**, then **Approve**. Use **Choose another demo patient** to open the regular sandbox picker.
 4. The sandbox returns you to `index.html`. The patient’s name appears above **Daily check-in**. Expand **Patient details** for birth date, age, and gender. Select **Open my record** to review **Recent results** and follow [the sharing steps](#requirement-6-kill-the-clipboard-sharing).
 5. Select **Sign out** to return to the welcome screen. If you signed in with an earlier version and the summary fails to load, sign out and sign in again to approve the current read permissions.
@@ -28,7 +28,7 @@ Start from the [live app](https://anitasky77.github.io/Smart-App/) in a fresh pr
 
 The optional **2-week well-being check (WHO-5)** is available beside the daily check-in flow without SMART sign-in. For a repeatable demonstration, choose **More than half of the time** for all five statements and select **View score**. The app displays **60% of the maximum score** and a **raw score of 15 out of 25**. Choose **Clear well-being answers** to remove the answers and result.
 
-The starter app displayed patient identity after sign-in. The current app lets students check in before signing in to the record. StressSignal Campus adds a daily stress and sleep check-in, an explicitly labeled fictional weekly chart, a recent-results view, and an encrypted summary-sharing workflow. The check-in helps a student reflect on how they feel. The record and sharing features help the student prepare for a visit.
+The starter app displayed patient identity after sign-in. The current app lets students check in before signing in to the record. StressSignal Campus adds a daily stress and sleep check-in, a seven-day history for each signed-in demo patient, a recent-results view, and an encrypted summary-sharing workflow. The check-in helps a student reflect on how they feel. The record and sharing features help the student prepare for a visit.
 
 The app runs on GitHub Pages with static HTML, CSS, and JavaScript. [`launch.html`](launch.html) starts sign-in, [`index.html`](index.html) handles the return and renders the dashboard, and [`health.html`](health.html) is a static hosting check.
 
@@ -56,7 +56,7 @@ GET MedicationRequest?patient={id}&_count=50
 GET Immunization?patient={id}&_count=50
 ```
 
-The app checks each returned resource's patient or subject reference against the selected patient. The Observation search uses LOINC `8302-2` for height, `85354-9` for the blood pressure panel, `8480-6` and `8462-4` for systolic and diastolic pressure, `2085-9` for HDL, and `13457-7` for LDL. Read the implementation in [the dashboard code](index.html#L775-L874) and [the summary code](index.html#L1015-L1026).
+The app checks each returned resource's patient or subject reference against the selected patient. The Observation search uses LOINC `8302-2` for height, `85354-9` for the blood pressure panel, `8480-6` and `8462-4` for systolic and diastolic pressure, `2085-9` for HDL, and `13457-7` for LDL. Read the implementation in [the dashboard code](index.html#L858-L958) and [the summary code](index.html#L1099-L1111).
 
 ## Requirement 3. SMART workflow and settings
 
@@ -75,20 +75,22 @@ launch/patient openid fhirUser patient/Patient.read patient/Observation.read pat
 
 `launch/patient` requests patient context, `openid` requests OpenID Connect sign-in, and `fhirUser` requests the identity of the signed-in FHIR user. Each `patient/<Resource>.read` scope requests read access for the selected patient. The resource table above explains how the app uses each permission. The server determines which scopes to grant.
 
-The `fhirclient` 3.0.1 library handles the OAuth flow. [`FHIR.oauth2.authorize()`](launch.html#L30-L45) sends the browser to the sandbox for patient selection and approval. The sandbox redirects to the app with an authorization code. [`FHIR.oauth2.ready()`](index.html#L775-L801) processes the return, exchanges the code for an access token, and resolves to the client used for the Patient read and subsequent FHIR requests. [HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
+The `fhirclient` 3.0.1 library handles the OAuth flow. [`FHIR.oauth2.authorize()`](launch.html#L30-L45) sends the browser to the sandbox for patient selection and approval. The sandbox redirects to the app with an authorization code. [`FHIR.oauth2.ready()`](index.html#L858-L884) processes the return, exchanges the code for an access token, and resolves to the client used for the Patient read and subsequent FHIR requests. [HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
 
 ## Requirement 4. Accurate and understandable information
 
 - **Recent results** shows units and dates when available. The app selects the newest result for each supported code using `effectiveDateTime`, with `issued` as the fallback. The display rounds quantities to at most one decimal place and preserves the original values in the source resources.
 - The blood pressure row uses the newest panel if it contains two usable component values. Otherwise, the app looks for separate systolic and diastolic results and shows both dates when they differ.
 - **Not recorded** means the app has no usable value for that row. An empty search or failed request gets its own message. Empty summary sections say **No information available**. An empty allergy section leaves allergy status unknown.
-- The chart is labeled **Demo data** and contains seven fictional student self-reports. The WHO-5 uses a two-week recall period and displays both the raw score (0–25) and the percentage of the maximum score (raw score × 4). A score below 50% (raw score below 13) shows a short note about further assessment and campus support. [WHO-5 scoring guide, p. 2](https://cdn.who.int/media/docs/default-source/mental-health/who-5_english-original4da539d6ed4b49389e3afe47cda2326a.pdf?download=true#page=7) The daily check-in and WHO-5 stay separate from the chart and the FHIR record.
+- **Your last 7 days** shows the signed-in demo patient’s browser-saved stress scores and optional sleep hours. Save again to update today’s entry. **No check-in** marks missing days. A saved stress score of zero still displays as zero.
+- The WHO-5 uses a two-week recall period and displays both the raw score (0–25) and the percentage of the maximum score (raw score × 4). A score below 50% (raw score below 13) shows a short note about further assessment and campus support. [WHO-5 scoring guide, p. 2](https://cdn.who.int/media/docs/default-source/mental-health/who-5_english-original4da539d6ed4b49389e3afe47cda2326a.pdf?download=true#page=7)
 
 ## Requirement 5. Responsible development
 
 - Use a synthetic sandbox patient and made-up check-in values for demonstrations. The app reads FHIR records and performs no writes to the FHIR server.
 - The SMART client handles access tokens in the browser session. Sign-out clears the app's session storage. Keep passwords and tokens out of repository files, screenshots, and recordings.
-- Daily check-in entries and individual WHO-5 answers stay in page memory until reload or sign-out. When you select **Save score to history**, the browser stores the date and raw score for the signed-in synthetic patient and calculates the percentage for display. Saved scores survive reload and sign-out in the same browser. They stay separate from the FHIR record and shared health summary. **Clear history** removes only the signed-in demo patient's saved scores.
+- Guest daily check-ins and individual WHO-5 answers stay in page memory until reload or sign-out. Each signed-in demo patient’s daily history stays in the same browser. **Clear check-in** deletes today’s entry for that patient.
+- When you select **Save score to history**, the browser stores the date and raw score for the signed-in synthetic patient and calculates the percentage for display. Saved scores survive reload and sign-out in the same browser. They stay separate from the FHIR record and shared health summary. **Clear history** removes only the signed-in demo patient's saved scores.
 - The support section gives students the service names to find in their own campus directory. The demo displays selected results and summary sections for review.
 
 ## Requirement 6. Kill the Clipboard sharing
@@ -97,7 +99,7 @@ The `fhirclient` 3.0.1 library handles the OAuth flow. [`FHIR.oauth2.authorize()
 2. Select **Create health link**. The app builds an IPS-style FHIR R4 document Bundle with a `Composition` first, then encrypts the summary in the browser with AES-GCM. The public demo host receives the encrypted document.
 3. Select **Open in viewer** or scan the QR code to see the recipient's view. A compatible viewer uses the SMART Health Link to retrieve and decrypt the summary. Anyone with the link or QR code has access until the link expires after one hour.
 
-Sharing an available list of medications or immunizations before an appointment gives the clinic information to reuse during intake. The link includes only the selected sandbox record and clinical sections. The wellness check-in, WHO-5 responses, and fictional chart stay on the dashboard. Sharing is available in the SMART Health IT R4 sandbox. A future improvement would let students choose which summary sections to include.
+Sharing an available list of medications or immunizations before an appointment gives the clinic information to reuse during intake. The link includes only the selected sandbox record and clinical sections. Daily check-ins, the seven-day history, and WHO-5 responses and scores stay separate from the shared summary. Sharing is available in the SMART Health IT R4 sandbox. A future improvement would let students choose which summary sections to include.
 
 ## WHO-5 source and license
 
