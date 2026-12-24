@@ -400,8 +400,3 @@ The first file defines the five questions, answer choices, and scores. The secon
 
 </details>
 
-## Open the app for your demo
-
-Use [the live StressSignal Campus app](https://anitasky77.github.io/Smart-App/index.html) for SMART sign-in, the recording, and the submission.
-
-For an optional local preview, run `python3 -m http.server 8765 --bind 127.0.0.1` from the folder containing `index.html`. While the server is running, enter `http://127.0.0.1:8765/index.html` in your browser. Use the live app link above for the full SMART sign-in flow.
